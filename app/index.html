@@ -287,6 +287,13 @@ body.coordmode .live,body.coordmode #codeChip{display:none}
 .lk b{font:600 17px Oswald,'Arial Narrow',sans-serif}.lk .linkbox{margin:0;font-size:12px}
 .qr{background:#fff;border-radius:8px;padding:8px;align-self:center;line-height:0}.qr:empty{display:none}.qr img,.qr svg{width:150px;height:150px;display:block}
 
+.devt{width:100%;border-collapse:collapse;font-size:14px}.devt th{font:600 12px Oswald,'Arial Narrow',sans-serif;color:var(--mute);text-align:left;padding:5px;border-bottom:1px solid var(--line)}
+.devt td{padding:6px 5px;border-bottom:1px solid var(--line)}.devt td.n{text-align:right;font-variant-numeric:tabular-nums}
+.dot2{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}.on2{background:#2ecc55}.idle2{background:var(--p2)}.off2{background:#666}
+#cFull .mcnt{grid-template-columns:repeat(5,minmax(0,1fr))}#cFull .mgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:900px){#cFull .mgrid{grid-template-columns:minmax(0,1fr)}#cFull .mcnt{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.exchip{border-color:#2c4a7a!important;color:#9cc2ff}
+
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -563,6 +570,7 @@ body.coordmode .live,body.coordmode #codeChip{display:none}
     <p class="note" id="cInfo" style="margin:-4px 0 14px">Comece por criar o exercício: a coordenação gera o código e os links para o Posto de Comando, o Terreno e o Painel ao vivo.</p>
     <div class="card ccard" id="cLinks" hidden>
       <h3>Links do exercício <span class="codepill" id="cCodeBig"></span></h3>
+      <div class="grid" style="margin-bottom:10px"><label>Nome do exercício<input id="exNome" placeholder="Ex.: Simulacro A1 — colisão autocarro"></label><label>Cenário / local previsto<input id="exLocal" placeholder="Ex.: Área de serviço de Santarém"></label></div>
       <div class="lgrid">
         <div class="lk"><b>Posto de Comando</b><span class="note">Para o COS / chefe de equipa</span><div class="qr" id="qrCmd"></div><div class="linkbox" id="lCmd"></div><button class="btn" data-cp="lCmd">Copiar</button></div>
         <div class="lk"><b>Terreno (START / TST)</b><span class="note">Para todos os operacionais</span><div class="qr" id="qrFld"></div><div class="linkbox" id="lFld"></div><button class="btn" data-cp="lFld">Copiar</button></div>
@@ -621,7 +629,15 @@ body.coordmode .live,body.coordmode #codeChip{display:none}
           <div class="row" style="margin-top:10px"><a class="btn ghost" id="cPanel" target="_blank" rel="noopener" hidden>Abrir painel ao vivo</a></div>
         </div>
         <div class="card ccard">
-          <h3><span class="n">4</span>Cronologia do exercício</h3>
+          <h3><span class="n">4</span>Aparelhos ligados</h3>
+          <div id="cDevs"><p class="note">Ainda nenhum aparelho ligado a este exercício.</p></div>
+        </div>
+        <div class="card ccard">
+          <h3><span class="n">5</span>Triagens por equipa</h3>
+          <div id="cTeams"><p class="note">Sem triagens.</p></div>
+        </div>
+        <div class="card ccard">
+          <h3><span class="n">6</span>Cronologia do exercício</h3>
           <div id="cTime"><p class="note">Sem acionamento.</p></div>
           <div class="row" style="margin-top:10px"><button class="btn" id="cCopyTime">Copiar cronologia</button></div>
         </div>
@@ -632,6 +648,10 @@ body.coordmode .live,body.coordmode #codeChip{display:none}
           <div class="row"><button class="btn" id="cCopyUrl">Copiar link da coordenação</button><button class="btn ghost" id="cLock">Bloquear este aparelho</button></div>
         </div>
       </div>
+    </div>
+    <div class="card ccard" style="margin-top:14px">
+      <h3><span class="n">7</span>Visão completa do incidente (o que o Comando e o terreno estão a fazer)</h3>
+      <div id="cFull"><p class="note">Sem dados do Posto de Comando.</p></div>
     </div>
   </div>
 </section>
@@ -661,19 +681,34 @@ let CODE='';
 const fbUrl=p=>p.startsWith('/')?`${FB}${p}.json`:`${FB}/inc/${CODE}/${p}.json`;
 const ESS=new Set();const sseAlive=()=>[...ESS].some(e=>e.readyState===1);
 let pollTick=0;setInterval(()=>pollTick++,1000);
-const pollSkip=()=>sseAlive()&&(pollTick%25>5);
-const fbFetch=async(p,opt)=>{const r=await fetch(fbUrl(p),Object.assign({cache:'no-store'},opt||{}));if(!r.ok){const e=new Error('http '+r.status);e.code=(r.status===401||r.status===403)?'invalid_argument':'unavailable';throw e}return r.json()};
+const pollSkip=()=>false;
+/* pedidos: no máximo 2 em simultâneo (evita esgotar as ligações do navegador) */
+let fbActive=0;const fbWait=[];
+const fbSlot=()=>new Promise(r=>{if(fbActive<2){fbActive++;r()}else fbWait.push(r)});
+const fbFree=()=>{const n=fbWait.shift();if(n)n();else fbActive--};
+const fbFetch=async(p,opt)=>{await fbSlot();try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),12000);
+ const r=await fetch(fbUrl(p),Object.assign({cache:'no-store',signal:ctl.signal},opt||{}));clearTimeout(tm);
+ if(!r.ok){const e=new Error('http '+r.status);e.code=(r.status===401||r.status===403)?'invalid_argument':'unavailable';throw e}return r.json()}
+ catch(e){if(!e.code)e.code='unavailable';throw e}finally{fbFree()}};
 const mkSnap=(id,v)=>({id,exists:v!=null,data:()=>v==null?undefined:v,metadata:{fromCache:false,hasPendingWrites:false}});
 const setAt=(obj,path,val)=>{const parts=String(path||'/').split('/').filter(Boolean);if(!parts.length)return val;
  obj=(obj&&typeof obj==='object')?obj:{};let o=obj;for(let i=0;i<parts.length-1;i++){if(!o[parts[i]]||typeof o[parts[i]]!=='object')o[parts[i]]={};o=o[parts[i]]}
  if(val===null)delete o[parts[parts.length-1]];else o[parts[parts.length-1]]=val;return obj};
-const fbListen=(p,cb)=>{let es=null,mirror=null,dead=false;
- try{es=new EventSource(fbUrl(p));ESS.add(es)}catch(e){return()=>{}}
- const h=ev=>{try{const m=JSON.parse(ev.data);if(ev.type==='put')mirror=setAt(mirror,m.path,m.data);
-  else if(m.data&&typeof m.data==='object'){const base=m.path==='/'?'':m.path;Object.keys(m.data).forEach(k=>{mirror=setAt(mirror,base+'/'+k,m.data[k])})}
-  cb(mirror==null?null:JSON.parse(JSON.stringify(mirror)))}catch(e){}};
- es.addEventListener('put',h);es.addEventListener('patch',h);
- return()=>{dead=true;ESS.delete(es);try{es.close()}catch(e){}}};
+const getAt=(obj,path)=>{let o=obj;for(const k of String(path||'').split('/').filter(Boolean)){if(o==null||typeof o!=='object')return null;o=o[k]}return o==null?null:o};
+/* uma só ligação "ao vivo" por raiz (incidente ou coordenação), partilhada por todos os ouvintes */
+const STREAMS={};
+const rootOf=p=>{if(p.startsWith('/')){const m=p.match(/^(\/coord\/[^/]+|\/inc\/[^/]+)(\/.*)?$/);return m?[m[1],m[2]||'/']:[p,'/']}return ['/inc/'+CODE,'/'+p]};
+const fbListen=(p,cb)=>{const [root,sub]=rootOf(p);let st=STREAMS[root];
+ if(!st){st=STREAMS[root]={mirror:null,ls:new Set(),es:null,got:false};
+  const open=()=>{try{st.es=new EventSource(FB+root+'.json');ESS.add(st.es)}catch(e){return}
+   const h=ev=>{try{const m=JSON.parse(ev.data);const base=m.path==='/'?'':m.path;
+    if(ev.type==='put')st.mirror=setAt(st.mirror,m.path,m.data);else if(m.data&&typeof m.data==='object')Object.keys(m.data).forEach(k=>{st.mirror=setAt(st.mirror,base+'/'+k,m.data[k])});
+    st.got=true;st.ls.forEach(l=>{if(ev.type==='put'&&m.path==='/'||m.path.startsWith(l.sub)||l.sub.startsWith(m.path))l.fire()})}catch(e){}};
+   st.es.addEventListener('put',h);st.es.addEventListener('patch',h)};
+  open()}
+ const l={sub,fire:()=>{const v=getAt(st.mirror,sub);try{cb(v==null?null:JSON.parse(JSON.stringify(v)))}catch(e){}}};
+ st.ls.add(l);if(st.got)setTimeout(l.fire,0);
+ return()=>{st.ls.delete(l);if(!st.ls.size){try{st.es.close()}catch(e){}ESS.delete(st.es);delete STREAMS[root]}}};
 const pathOf=p=>p==='live/incidente'?'state':p.startsWith('triagens/')?'tri/'+p.slice(9):p;
 const toDocs=(v,flt)=>Object.entries(v||{}).filter(([k,d])=>d&&typeof d==='object'&&flt.every(([f,x])=>d[f]===x)).map(([k,d])=>mkSnap(k,d));
 const FDB={doc:p=>{const fp=pathOf(p),id=p.split('/').pop();return{
@@ -1038,8 +1073,8 @@ const updStamp=()=>{const el=$('#mUpd');if(!lastT)return;el.innerHTML=`Atualizad
 const renderMon=d=>{
  const c=Object.assign({p0:0,p1:0,p2:0,p3:0},d.counts||{}),tot=ORD.reduce((a,k)=>a+(+c[k]||0),0),ev=d.evac||[],inc=d.inc||{},po=d.posit||{},ro=d.roles||{},me=d.meth||{},ck=d.checks||{};
  const evN=k=>ev.filter(x=>x.p===k).length;
- $('#htot').textContent=tot;$('#t0').textContent=d.start?hhmm(d.start):'--:--';$('#liveChip').hidden=false;
- $('#mTitle').textContent=(inc.tipo||'Incidente multivítimas')+(inc.local?' · '+inc.local:'');
+ if(!renderMon.to){$('#htot').textContent=tot;$('#t0').textContent=d.start?hhmm(d.start):'--:--';$('#liveChip').hidden=false;}
+ if(!renderMon.to)$('#mTitle').textContent=(inc.tipo||'Incidente multivítimas')+(inc.local?' · '+inc.local:'');
  const cards=`<div class="mcnt"><div class="tc"><div class="note">TOTAL</div><div style="font:400 clamp(56px,7vw,110px)/1 Anton,Impact,sans-serif">${tot}</div>${estOf(d).t!=null?`<div class="note" style="color:#fff">Estimado ${estOf(d).t} · diferença ${dif(estOf(d).t,tot)}</div>`:''}<div class="note">Evacuadas ${ev.length} · Por evacuar ${Math.max(0,(+c.p1||0)+(+c.p2||0)+(+c.p3||0)-ev.length)}</div></div>${ORD.map(k=>`<div class="cc ${P[k].c}"><h3>${P[k].n}</h3><div class="lab">${P[k].l}</div><div class="num">${+c[k]||0}</div>${k==='p0'?'':`<div class="ev">Evacuadas: ${evN(k)}</div>`}</div>`).join('')}</div>`;
  const bar=tot?`<div class="bar" style="margin-bottom:14px">${ORD.map(k=>`<i style="width:${(+c[k]||0)/tot*100}%;background:${k==='p0'?'#555':`rgb(${P[k].col})`}"></i>`).join('')}</div>`:'';
  const info=`<div class="card"><h3>Ocorrência</h3><dl class="kv"><dt>COS</dt><dd>${esc(ro.cos||'-')}</dd><dt>Situação</dt><dd>${esc(po.estado||'Em curso')}</dd><dt>Início</dt><dd>${d.start?esc(dt(d.start)):'-'}</dd><dt>Nº ocorrência</dt><dd>${esc(inc.num||'-')}</dd><dt>Corpo Bombeiros</dt><dd>${esc(inc.cb||'-')}</dd></dl></div>`;
@@ -1049,7 +1084,7 @@ const renderMon=d=>{
  const posit=`<div class="card"><h3>Ponto de situação</h3><p style="margin:0 0 10px;white-space:pre-wrap">${esc(po.sit||'Sem descrição.')}</p><dl class="kv"><dt>Meios Bombeiros</dt><dd>${esc(po.mb||'-')}</dd><dt>INEM / Saúde</dt><dd>${esc(po.mi||'-')}</dd><dt>Outros</dt><dd>${esc(po.mo||'-')}</dd><dt>Necessidades</dt><dd>${esc(po.nec||'-')}</dd><dt>Observações</dt><dd>${esc(po.obs||'-')}</dd></dl></div>`;
  const evac=`<div class="card"><h3>Evacuações</h3><div style="overflow-x:auto"><table class="ev"><thead><tr><th>Hora</th><th>ID</th><th>Prior.</th><th>Meio</th><th>Destino</th></tr></thead><tbody>${ev.map(e=>`<tr><td>${esc(hhmm(e.t))}</td><td>${esc(e.id)}</td><td>${P[e.p]?`<span class="tag ${P[e.p].c}" style="font-size:15px;padding:1px 7px">${P[e.p].n}</span>`:''}</td><td>${esc(e.m)}</td><td>${esc(e.d)}</td></tr>`).join('')||'<tr><td colspan="5" class="note">Sem evacuações.</td></tr>'}</tbody></table></div></div>`;
  const log=`<div class="card"><h3>Registo de triagem</h3><ul class="log" style="max-height:420px">${(d.log||[]).slice(0,80).map(l=>P[l.p]?`<li><time>${esc(hhmm(l.t))}</time><span class="dot ${P[l.p].c}"></span><span>${l.d>0?'+1':'−1'} ${P[l.p].n} · ${esc(l.src)}${l.det?`<br><small class="note">${esc(l.det)}</small>`:''}</span></li>`:'').join('')||'<li class="note">Sem registos.</li>'}</ul></div>`;
- $('#mBody').innerHTML=cards+bar+`<div class="mgrid"><div>${evac}${log}</div><div>${info}${posit}${phases}${meth}${roles}</div></div>`;
+ (renderMon.to||$('#mBody')).innerHTML=cards+bar+`<div class="mgrid"><div>${evac}${log}</div><div>${info}${posit}${phases}${meth}${roles}</div></div>`;
 };
 const startMon=()=>{
  document.body.classList.add('mon');if(unsub)return;
@@ -1120,7 +1155,7 @@ const followInc=()=>{if(!DB)return;const ref=DB.doc('live/incidente');
   const id=String(d.incId||'');if(!id)return;
   if(curInc&&id!==curInc){S.counts={p0:0,p1:0,p2:0,p3:0};S.log=[];save();renderCnt();toast('Novo incidente iniciado pelo Posto de Comando')}
   else if(!curInc&&S.ui.lastInc&&S.ui.lastInc!==id){S.counts={p0:0,p1:0,p2:0,p3:0};S.log=[];renderCnt()}
-  curInc=id;S.ui.lastInc=id;save();const i=d.inc||{};$('#fInc').textContent=(i.tipo||'Incidente multivítimas')+(i.local?' · '+i.local:'');fState();flush()};
+  curInc=id;S.ui.lastInc=id;save();const i=d.inc||{};$('#fInc').textContent=(i.tipo||(typeof EX!=='undefined'&&EX&&EX.nome)||'Incidente multivítimas')+(i.local?' · '+i.local:'');fState();flush()};
  ref.onSnapshot(ap,()=>{});setInterval(async()=>{if(document.hidden||pollSkip())return;try{ap(await ref.get())}catch(e){}},6000);
  ref.get().then(ap).catch(()=>{})};
 /* posto de comando: recebe as triagens do terreno */
@@ -1134,8 +1169,9 @@ const subTri=()=>{if(FIELD||MON()||!DB)return;if(triUnsub){triUnsub();triUnsub=n
   for(let i=S.log.length-1;i>=0;i--){const l=S.log[i];if(l.remote&&!seen.has(l.id)){S.counts[l.p]=Math.max(0,S.counts[l.p]-1);S.log.splice(i,1);ch=1}}
   triN=seen.size;$('#triState').textContent=`Triagens recebidas do terreno: ${triN}`;
   if(ch){S.log.sort((a,b)=>b.t-a.t);save();renderCnt();if(triReady&&news)toast(`+${news} triagem(ns) do terreno`)}triReady=true};
+ subTri.apply=apply;
  triUnsub=q.onSnapshot(sn=>apply(sn.docs),e=>{triUnsub=null;if(e&&e.code==='unavailable')setTimeout(subTri,4000)});
- if(!subTri.poll)subTri.poll=setInterval(async()=>{if(document.hidden||FIELD||MON()||!DB||pollSkip())return;try{const r=await DB.collection('triagens').where('incId','==',S.incId).get();apply(r.docs)}catch(e){}},5000);
+ if(!subTri.poll)subTri.poll=setInterval(async()=>{if(document.hidden||FIELD||MON()||!DB||pollSkip())return;try{const r=await DB.collection('triagens').where('incId','==',S.incId).get();subTri.apply(r.docs)}catch(e){}},5000);
 };
 const cleanOld=async old=>{if(!DB||FIELD||!old)return;try{const r=await DB.collection('triagens').where('incId','==',old).get();for(const d of r.docs){try{await DB.doc('triagens/'+d.id).delete()}catch(e){}}}catch(e){}};
 
@@ -1198,12 +1234,21 @@ $('#alMeth').onclick=()=>{const a=curAlert;if(!a)return;const m=S.meth;
  if(!m.m)m.m='Declarado';save();bind();renderAll();toast('Dados do alerta copiados para o METHANE')};
 const renderAlertChip=()=>{let c=$('#alertChip');if(!c){c=document.createElement('span');c.id='alertChip';c.className='chip alchip';c.onclick=()=>{if(curAlert)showOv(curAlert,'alert',false)};const l=document.querySelector('.live');l&&l.prepend(c)}
  c.hidden=!curAlert;if(curAlert)c.textContent='🚨 Alerta '+hhmm(curAlert.t)};
+let EX=null;
+const renderEx=()=>{let c=$('#exChip');if(!c){c=document.createElement('span');c.id='exChip';c.className='chip exchip';const l=document.querySelector('.live');l&&l.append(c)}c.hidden=!(EX&&EX.nome);if(EX&&EX.nome)c.textContent='Exercício: '+EX.nome;
+ if(FIELD&&EX&&EX.nome&&/À espera|^Incidente multivítimas/.test($('#fInc').textContent))$('#fInc').textContent=EX.nome+(EX.local?' · '+EX.local:'')};
+const beat=async()=>{if(!CODE||MON()||COORD||document.hidden)return;const mine=S.log.filter(l=>l.d>0&&(l.src==='START'||l.src==='TST'||!FIELD));
+ const body={mode:FIELD?'terreno':'comando',who:(FIELD?(String(S.ui.op||'').trim()||'Terreno (sem nome)'):('Posto de Comando'+((S.roles&&S.roles.cos)?' · '+S.roles.cos:''))).slice(0,60),t:Date.now(),n:FIELD?mine.length:total(),q:FIELD?S.ui.q.length:0,tab:String(S.ui.tab||''),ev:FIELD?0:S.evac.length};
+ try{await fbFetch('devs/'+DEV,{method:'PUT',body:JSON.stringify(body)})}catch(e){}};
 const startAlerts=()=>{if(!CODE||MON()||COORD)return;
- const onAlert=a=>{if(!a||!a.id){curAlert=null;renderAlertChip();return}const isNew=!curAlert||curAlert.id!==a.id;curAlert=a;renderAlertChip();if(isNew&&!acked(a.id))showOv(a,'alert',true)};
+ const onEx=v=>{EX=v&&typeof v==='object'?v:null;renderEx()};fbListen('ex',onEx);fbFetch('ex').then(onEx).catch(()=>{});
+ beat();setInterval(beat,15000);document.addEventListener('visibilitychange',beat);
+ const onAlert=a=>{if(!a||!a.id){curAlert=null;renderAlertChip();return}const isNew=!curAlert||curAlert.id!==a.id;curAlert=a;renderAlertChip();
+  if(isNew&&!FIELD){let ch=0;const I=S.inc;if(!I.tipo&&a.tipo){I.tipo=a.tipo;ch=1}if(!I.local&&(a.local||a.localidade)){I.local=[a.local,a.localidade].filter(Boolean).join(', ');ch=1}if(!I.num&&a.num){I.num=a.num;ch=1}if(ch){save();if(!editing())bind();renderPrev()}}if(isNew&&!acked(a.id))showOv(a,'alert',true)};
  const onInj=o=>{const mine=FIELD?'terreno':'comando';const L=Object.entries(o||{}).map(([id,v])=>Object.assign({id},v||{})).filter(v=>v.t&&(v.alvo==='todos'||v.alvo===mine)).sort((a,b)=>a.t-b.t);
   const fresh=L.filter(v=>!acked(v.id)&&!INJ.some(x=>x.id===v.id));INJ=L;if(fresh.length&&$('#alOv').hidden)showOv(fresh[0],'inj',true)};
  fbListen('alert',onAlert);fbListen('injects',onInj);
- setInterval(async()=>{if(document.hidden||pollSkip())return;try{onAlert(await fbFetch('alert'))}catch(e){}try{onInj(await fbFetch('injects'))}catch(e){}},6000)};
+ setInterval(async()=>{if(document.hidden||pollSkip())return;try{onAlert(await fbFetch('alert'))}catch(e){}try{onInj(await fbFetch('injects'))}catch(e){}try{onEx(await fbFetch('ex'))}catch(e){}},5000)};
 
 /* ================= PAINEL DE COORDENAÇÃO ================= */
 const CKEY=String(new URLSearchParams(location.search).get('k')||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,40);
@@ -1246,7 +1291,10 @@ const openCoord=async()=>{$('#cMain').hidden=false;const url=BASE+'?k='+CKEY+'#c
  const joinWith=id=>()=>{const c=cleanCode($('#'+id).value);if(c.length<6){toast('O código tem 6 caracteres');return}C.cfg.code=c;cSave('cfg',C.cfg).catch(()=>{});linkCode(c)};
  $('#cLink').onclick=joinWith('cCode');$('#cLink2').onclick=joinWith('cCode2');
  $('#cNew').onclick=async()=>{const b=$('#cNew');if(CODE&&!b.dataset.armed){b.dataset.armed='1';b.textContent='Confirmar: novo exercício?';setTimeout(()=>{delete b.dataset.armed;b.textContent='＋ Criar exercício novo'},5000);return}
-  delete b.dataset.armed;b.textContent='＋ Criar exercício novo';const c=newCode();C.cfg.code=c;try{await cSave('cfg',C.cfg)}catch(e){toast('Sem rede — tente de novo');return}loadForm({});renderAForm();saveForm();linkCode(c);toast('Exercício criado: '+c);window.scrollTo({top:0,behavior:'smooth'})};
+  delete b.dataset.armed;b.textContent='＋ Criar exercício novo';const c=newCode();C.cfg.code=c;
+  const nome=($('#exNome').value||'').trim(),local=($('#exLocal').value||'').trim(),now=Date.now();
+  const st={incId:rid(),inc:{},roles:{},meth:{},checks:{},counts:{p0:0,p1:0,p2:0,p3:0},meios:{},meiosOut:[],reforco:{},reforcoOut:[],log:[],evac:[],posit:{estado:'Em curso'},start:now};
+  try{await fetch(`${FB}/inc/${c}/state.json`,{method:'PUT',body:JSON.stringify({s:JSON.stringify(st),t:now,ch:1,dev:'coord'})});await fetch(`${FB}/inc/${c}/ex.json`,{method:'PUT',body:JSON.stringify({nome,local,t:now})});await cSave('cfg',C.cfg)}catch(e){toast('Sem rede — tente de novo');return}loadForm({});renderAForm();saveForm();linkCode(c);toast('Exercício criado: '+c);window.scrollTo({top:0,behavior:'smooth'})};
  $('#cLinks').addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(b)copy($('#'+b.dataset.cp).textContent)});
  $('#cCopyAll').onclick=()=>{const L=exLinks(CODE);copy(`CHAOS CONTROL — Exercício ${CODE}\n\n🟥 Posto de Comando:\n${L.cmd}\n\n🟩 Terreno (START/TST):\n${L.fld}\n\n📺 Painel ao vivo:\n${L.pan}\n\nAbre o teu link e toca no ecrã antes do início.`)};
  $('#cCopyTime').onclick=()=>copy(timelineTxt());
@@ -1278,16 +1326,31 @@ const renderAStatus=()=>{const a=C.alert;const el=$('#aStatus');if(!a||!a.id){el
 const mmss=ms=>{if(ms==null||isNaN(ms))return '—';const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const exLinks=c=>({cmd:BASE+'?c='+c,fld:BASE+'?c='+c+'#terreno',pan:BASE+'?c='+c+'#painel'});
 const qrInto=(id,url)=>{const el=$('#'+id);el.innerHTML='';try{if(window.qrcode){const q=qrcode(0,'M');q.addData(url);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}}catch(e){}};
+const saveEx=async()=>{if(!CODE)return;try{await fbFetch('ex',{method:'PUT',body:JSON.stringify({nome:($('#exNome').value||'').trim(),local:($('#exLocal').value||'').trim(),t:Date.now()})})}catch(e){}};
+let exT=0;['exNome','exLocal'].forEach(id=>document.getElementById(id)&&document.getElementById(id).addEventListener('input',()=>{clearTimeout(exT);exT=setTimeout(saveEx,700)}));
 const renderLinks=c=>{const L=exLinks(c);$('#cLinks').hidden=false;$('#cJoin').hidden=true;$('#cCodeBig').textContent=c;$('#lCmd').textContent=L.cmd;$('#lFld').textContent=L.fld;$('#lPan').textContent=L.pan;qrInto('qrCmd',L.cmd);qrInto('qrFld',L.fld);qrInto('qrPan',L.pan)};
 const linkCode=c=>{cListen.forEach(u=>{try{u()}catch(e){}});cListen=[];CODE=c;C.state=null;C.acks={};C.alert=null;renderLinks(c);
  $('#cTitle').textContent='Incidente '+c;$('#cInfo').textContent='Ligado ao código '+c+'. Os acionamentos e situações vão para todos os aparelhos com este código.';
  const pl=$('#cPanel');pl.hidden=false;pl.href=BASE+'?c='+c+'#painel';
  cListen.push(fbListen('state',v=>{try{C.state=v&&v.s?JSON.parse(v.s):null}catch(e){}renderLive();renderTimeline()}));
  cListen.push(fbListen('acks',v=>{C.acks=v||{};renderAStatus();renderDrafts();renderTimeline()}));
+ cListen.push(fbListen('devs',v=>{C.devs=v||{};renderDevs()}));
+ cListen.push(fbListen('tri',v=>{C.tri=v||{};renderTeams()}));
+ fbFetch('ex').then(v=>{if(v){if(document.activeElement!==$('#exNome'))$('#exNome').value=v.nome||'';if(document.activeElement!==$('#exLocal'))$('#exLocal').value=v.local||''}}).catch(()=>{});
  cListen.push(fbListen('alert',v=>{C.alert=v&&v.id?v:null;renderAStatus();renderTimeline()}));
  renderDrafts();renderAStatus();
- if(!linkCode.poll)linkCode.poll=setInterval(async()=>{if(document.hidden||pollSkip()||!CODE)return;try{const v=await fbFetch('state');C.state=v&&v.s?JSON.parse(v.s):null;renderLive()}catch(e){}try{C.acks=(await fbFetch('acks'))||{};renderAStatus()}catch(e){}},6000)};
-const renderLive=()=>{const d=C.state,el=$('#cLive');if(!d){el.innerHTML='<p class="note">O Posto de Comando ainda não enviou dados para este código.</p>';return}
+ if(!linkCode.poll)linkCode.poll=setInterval(async()=>{if(document.hidden||pollSkip()||!CODE)return;try{const v=await fbFetch('state');C.state=v&&v.s?JSON.parse(v.s):null;renderLive()}catch(e){}try{C.acks=(await fbFetch('acks'))||{};renderAStatus()}catch(e){}try{C.devs=(await fbFetch('devs'))||{};renderDevs()}catch(e){}try{C.tri=(await fbFetch('tri'))||{};renderTeams()}catch(e){}},4000)};
+const renderDevs=()=>{const el=$('#cDevs'),L=Object.values(C.devs||{}).filter(x=>x&&x.t).sort((a,b)=>(a.mode>b.mode?1:-1)||(b.t-a.t));
+ if(!L.length){el.innerHTML='<p class="note">Ainda nenhum aparelho ligado a este exercício.</p>';return}const now=Date.now();
+ el.innerHTML=`<table class="devt"><thead><tr><th>Aparelho</th><th>Função</th><th class="n">Triagens</th><th class="n">Por enviar</th><th>Visto</th></tr></thead><tbody>${L.map(x=>{const ag=now-x.t,st=ag<45000?'on2':ag<180000?'idle2':'off2';return `<tr><td><span class="dot2 ${st}"></span>${esc(x.who)}</td><td>${x.mode==='terreno'?'Terreno':'Comando'}</td><td class="n">${+x.n||0}</td><td class="n" style="${+x.q?'color:var(--p2);font-weight:700':''}">${+x.q||0}</td><td>${ag<60000?'agora':'há '+Math.round(ag/60000)+' min'}</td></tr>`}).join('')}</tbody></table><p class="note" style="margin:6px 0 0">🟢 ativo · 🟡 sem sinal há 1-3 min · ⚫ desligado</p>`};
+const renderTeams=()=>{const el=$('#cTeams'),inc=C.state&&C.state.incId;const T={};
+ Object.values(C.tri||{}).forEach(d=>{if(!d||!P[d.p]||(inc&&d.incId!==inc))return;const k=String(d.op||'Terreno (sem nome)');T[k]=T[k]||{p0:0,p1:0,p2:0,p3:0,n:0,last:0,START:0,TST:0};T[k][d.p]++;T[k].n++;T[k][d.src==='TST'?'TST':'START']++;T[k].last=Math.max(T[k].last,+d.t||0)});
+ const man=(C.state&&C.state.log||[]).filter(l=>l.src==='manual'||l.src==='START'||l.src==='TST').reduce((a,l)=>a+(+l.d||0),0);
+ const rows=Object.entries(T).sort((a,b)=>b[1].n-a[1].n);
+ el.innerHTML=rows.length?`<table class="devt"><thead><tr><th>Equipa</th>${ORD.map(k=>`<th class="n">${P[k].n}</th>`).join('')}<th class="n">Total</th><th>Última</th></tr></thead><tbody>${rows.map(([k,v])=>`<tr><td>${esc(k)}<br><span class="note">START ${v.START} · TST ${v.TST}</span></td>${ORD.map(p=>`<td class="n">${v[p]}</td>`).join('')}<td class="n"><b>${v.n}</b></td><td>${hhmm(v.last)}</td></tr>`).join('')}</tbody></table>${man?`<p class="note" style="margin:6px 0 0">Registadas diretamente no Posto de Comando: ${man}</p>`:''}`:'<p class="note">Ainda nenhuma triagem enviada pelo terreno.</p>'};
+const renderLive=()=>{const d=C.state,el=$('#cLive');
+ try{if(d){renderMon.to=$('#cFull');renderMon(d)}else $('#cFull').innerHTML='<p class="note">Sem dados do Posto de Comando.</p>'}catch(e){}finally{renderMon.to=null}
+ renderTeams();if(!d){el.innerHTML='<p class="note">O Posto de Comando ainda não enviou dados para este código.</p>';return}
  const c=Object.assign({p0:0,p1:0,p2:0,p3:0},d.counts||{}),tot=ORD.reduce((a,k)=>a+(+c[k]||0),0),e=estOf(d),ev=(d.evac||[]).length,me=d.meth||{};
  el.innerHTML=`<div class="lsum"><span style="background:#000;border:1px solid var(--red)">${tot}<small>TOTAL</small></span>${ORD.map(k=>`<span class="${P[k].c}">${+c[k]||0}<small>${P[k].n}</small></span>`).join('')}</div>
  <dl class="kv" style="margin-top:10px"><dt>Estimado</dt><dd>${e.t!=null?e.t+' (diferença '+dif(e.t,tot)+')':'—'}</dd><dt>Evacuadas</dt><dd>${ev} · por evacuar ${Math.max(0,(+c.p1||0)+(+c.p2||0)+(+c.p3||0)-ev)}</dd><dt>METHANE · M</dt><dd>${esc(me.m||'—')}</dd><dt>Local</dt><dd>${esc(me.e||'—')}</dd><dt>COS</dt><dd>${esc((d.roles||{}).cos||'—')}</dd><dt>Situação</dt><dd>${esc((d.posit||{}).estado||'—')}</dd></dl>`};
