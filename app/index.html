@@ -243,6 +243,44 @@ h4.sub{font:600 14px Oswald,'Arial Narrow',sans-serif;color:var(--mute);margin:1
 .gate{position:fixed;inset:0;z-index:60;background:radial-gradient(circle at 50% 30%,#2a0606,#000 70%);display:grid;place-items:center;padding:20px}
 .gbox{width:min(100%,380px);text-align:center}.gbox h2{font-size:40px;margin:10px 0}.gbox p{color:#ccc}
 .codebig{font:400 clamp(40px,12vw,64px)/1 Anton,Impact,sans-serif;letter-spacing:6px;text-align:center;background:#000;border:2px solid var(--red);border-radius:12px;padding:12px 6px;margin:6px 0 10px}
+.alov{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.86);display:grid;place-items:center;padding:12px;overflow:auto}
+.albox{width:min(100%,640px);background:#0d0d0f;border:3px solid var(--red);border-radius:16px;overflow:hidden;box-shadow:0 0 0 0 rgba(224,27,27,.7);animation:alp 1.2s infinite}
+.albox.inj{border-color:var(--p2);animation:none}
+@keyframes alp{50%{box-shadow:0 0 0 14px rgba(224,27,27,0)}}
+.alhead{display:flex;align-items:center;gap:10px;background:var(--red);padding:12px 16px;font:400 clamp(22px,6vw,32px) Anton,Impact,sans-serif;color:#fff}
+.albox.inj .alhead{background:var(--p2);color:#111}
+.alhead span:last-child{margin-left:auto;font:600 16px Oswald,'Arial Narrow',sans-serif}
+.alblink{width:16px;height:16px;border-radius:50%;background:#fff;animation:blk .6s steps(2) infinite}
+@keyframes blk{50%{opacity:0}}
+.albody{padding:14px 16px}
+.alrow{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid #26262b}
+.alrow dt{font:600 13px Oswald,'Arial Narrow',sans-serif;color:var(--mute);padding-top:3px}.alrow dd{margin:0;font-size:18px;font-weight:600}
+.alrow dd.big{font:400 26px/1.1 Anton,Impact,sans-serif;color:#fff}
+@media(max-width:480px){.alrow{grid-template-columns:minmax(0,1fr);gap:2px}}
+.alfoot{display:flex;gap:10px;flex-wrap:wrap;padding:12px 16px 16px;justify-content:flex-end}
+.alfoot .btn.red{min-height:64px;font-size:24px;flex:1 1 220px}
+.injtxt{font-size:20px;line-height:1.45;white-space:pre-wrap}
+#coordView{display:none;max-width:1500px;margin:0 auto;padding:16px max(3vw,14px) 40px}
+body.coordmode #coordView{display:block}body.coordmode nav,body.coordmode main{display:none}body.coordmode{padding-bottom:0}
+body.coordmode .live,body.coordmode #codeChip{display:none}
+.cgate{position:fixed;inset:0;z-index:60;background:radial-gradient(circle at 50% 30%,#2a0606,#000 70%);display:grid;place-items:center;padding:20px}
+.chead{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:10px}
+.chead h2{font-size:clamp(26px,3.6vw,42px)}
+.kick{font:600 14px Oswald,'Arial Narrow',sans-serif;color:var(--red);letter-spacing:1.5px}
+.cgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px}
+@media(max-width:960px){.cgrid{grid-template-columns:minmax(0,1fr)}}
+.ccard h3 .n{background:var(--red)}
+.btn.big{min-height:62px;font-size:22px;padding:10px 26px;flex:1 1 220px}
+.acks{width:100%;border-collapse:collapse;font-size:15px}.acks td,.acks th{padding:6px;border-bottom:1px solid var(--line);text-align:left}.acks th{font:600 12px Oswald,'Arial Narrow',sans-serif;color:var(--mute)}
+.inj{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:#0f0f11}
+.inj.rel{border-color:#7a5a00;background:#1d1700}
+.inj b{font:600 16px Oswald,'Arial Narrow',sans-serif}.inj p{margin:4px 0 8px;color:#d0d0d6;white-space:pre-wrap}
+.inj .meta{font:600 12px Oswald,'Arial Narrow',sans-serif;color:var(--mute)}
+.tl{width:100%;border-collapse:collapse;font-size:15px}.tl td{padding:7px 6px;border-bottom:1px solid var(--line)}.tl td:nth-child(2),.tl td:nth-child(3){white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.lsum{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.lsum span{border-radius:8px;text-align:center;font:400 26px/1 Anton,Impact,sans-serif;padding:8px 2px 6px}.lsum small{display:block;font:600 11px Oswald,'Arial Narrow',sans-serif;margin-top:3px}
+.alchip{background:var(--red)!important;border-color:var(--red)!important;color:#fff;cursor:pointer}
+
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -482,6 +520,102 @@ h4.sub{font:600 14px Oswald,'Arial Narrow',sans-serif;color:var(--mute);margin:1
 </section>
 
 <div class="gate" id="gate" hidden><div class="gbox"><img src="logo.jpg" alt="" class="logo" style="width:110px"><h2>CHAOS <b style="color:var(--red);font-weight:400">CONTROL</b></h2><p>Introduza o código do incidente dado pelo Comandante.</p><input id="gateIn" maxlength="12" autocapitalize="characters" placeholder="Ex.: K7P4Q2" style="text-align:center;font:400 30px Anton,Impact,sans-serif;letter-spacing:4px"><button class="btn red" id="gateOk" style="width:100%;margin-top:12px;min-height:56px;font-size:20px">Entrar</button></div></div>
+<div class="alov" id="alOv" hidden role="dialog" aria-modal="true" aria-labelledby="alTitle">
+  <div class="albox" id="alBox">
+    <div class="alhead" id="alHead"><span class="alblink"></span><b id="alTitle">ALERTA · ACIONAMENTO</b><span id="alTime"></span></div>
+    <div class="albody" id="alBody"></div>
+    <div class="alfoot">
+      <button class="btn" id="alMeth" hidden>Copiar para o METHANE</button>
+      <button class="btn red" id="alAck">RECEBIDO</button>
+    </div>
+  </div>
+</div>
+
+<section id="coordView" aria-label="Painel de Coordenação">
+  <div class="cgate" id="cGate" hidden><div class="gbox">
+    <img src="logo.jpg" alt="" class="logo" style="width:100px">
+    <h2>Coordenação</h2>
+    <div id="cGateNew" hidden>
+      <p>Criar um painel de coordenação novo. Escolha um PIN (4 a 8 dígitos) para proteger o acesso.</p>
+      <input id="cPin1" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" style="text-align:center;font-size:24px;letter-spacing:6px">
+      <input id="cPin2" type="password" inputmode="numeric" maxlength="8" placeholder="Repetir PIN" style="text-align:center;font-size:24px;letter-spacing:6px;margin-top:8px">
+      <button class="btn red" id="cCreate" style="width:100%;margin-top:12px;min-height:54px">Criar painel</button>
+    </div>
+    <div id="cGatePin" hidden>
+      <p>Introduza o PIN da coordenação.</p>
+      <input id="cPin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" style="text-align:center;font-size:28px;letter-spacing:8px">
+      <button class="btn red" id="cUnlock" style="width:100%;margin-top:12px;min-height:54px">Entrar</button>
+    </div>
+    <p class="note" id="cGateMsg"></p>
+  </div></div>
+
+  <div id="cMain" hidden>
+    <div class="chead">
+      <div><div class="kick">PAINEL DE COORDENAÇÃO DO CENÁRIO</div><h2 id="cTitle">Sem incidente ligado</h2></div>
+      <div class="row" style="align-items:end"><label style="flex:0 1 170px">Código do incidente<input id="cCode" maxlength="12" placeholder="Ex.: K7P4Q2" style="text-transform:uppercase;font:400 22px Anton,Impact,sans-serif;letter-spacing:3px"></label><button class="btn" id="cLink">Ligar</button></div>
+    </div>
+    <p class="note" id="cInfo" style="margin:-4px 0 14px">Ligue o painel ao código do incidente que o Posto de Comando está a usar.</p>
+
+    <div class="cgrid">
+      <div>
+        <div class="card ccard">
+          <h3><span class="n">1</span>Acionamento · Quadro de Alerta</h3>
+          <div class="grid">
+            <label>Tipo de ocorrência<select id="aTipo"></select></label>
+            <label id="aTipoOutL" hidden>Especifique<input id="aTipoOut"></label>
+            <label>Nº da ocorrência<input id="aNum" placeholder="Ex.: 2026-001234"></label>
+          </div>
+          <label style="margin-top:8px">Local / morada / pontos de referência<input id="aLocal" placeholder="Ex.: A1 km 72, sentido N-S"></label>
+          <div class="grid" style="margin-top:8px">
+            <label>Localidade / freguesia<input id="aLocalidade"></label>
+            <label>Coordenadas<input id="aCoord" placeholder="39.2362, -8.6859"></label>
+          </div>
+          <div class="row" style="margin-top:8px"><button class="btn" id="aGps">📍 GPS</button><button class="btn" id="aSearch">🔍 Pesquisar local</button></div>
+          <p class="note" id="aGeoMsg" style="margin:4px 0 0"></p>
+          <div class="grid" style="margin-top:8px">
+            <label>Vítimas reportadas<input id="aVit" type="number" min="0" inputmode="numeric"></label>
+            <label>Ponto de encontro / ZCR<input id="aZcr"></label>
+            <label>Canal rádio<input id="aCanal" placeholder="Ex.: SIRESP 2"></label>
+          </div>
+          <span class="ml" style="margin-top:10px">Perigos</span><div class="chips" id="aHaz"></div>
+          <span class="ml" style="margin-top:6px">Meios acionados</span><div class="mgr" id="aMeios"></div>
+          <div class="row" style="margin-top:8px"><input id="aMeioOut" placeholder="Outro meio (ex.: Equipa 3)" style="flex:1 1 160px;margin:0"><button class="btn" id="aMeioAdd">Adicionar</button></div>
+          <label style="margin-top:8px">Informação adicional<textarea id="aInfo" placeholder="Ex.: Colisão entre autocarro e ligeiro, vítimas encarceradas, derrame de combustível."></textarea></label>
+          <div class="row" style="margin-top:12px"><button class="btn red big" id="aFire">🚨 ACIONAR</button><button class="btn ghost" id="aPreview">Pré-visualizar</button><button class="btn ghost" id="aClear">Limpar formulário</button></div>
+          <div id="aStatus" style="margin-top:12px"></div>
+        </div>
+
+        <div class="card ccard">
+          <h3><span class="n">2</span>Inputs e situações</h3>
+          <label>Título<input id="iTit" placeholder="Ex.: Explosão secundária"></label>
+          <label style="margin-top:8px">Descrição para as equipas<textarea id="iTxt" placeholder="Ex.: Ouve-se uma explosão junto ao depósito de combustível do autocarro. 2 operacionais na zona quente."></textarea></label>
+          <div class="row" style="margin-top:8px;align-items:end"><label style="flex:1 1 160px">Destinatários<select id="iAlvo"><option value="todos">Todos</option><option value="comando">Posto de Comando</option><option value="terreno">Terreno</option></select></label><button class="btn" id="iAdd">Guardar situação</button><button class="btn red" id="iNow">Lançar já</button></div>
+          <div id="iList" style="margin-top:12px"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card ccard">
+          <h3><span class="n">3</span>Acompanhamento ao vivo</h3>
+          <div id="cLive"><p class="note">Ligue um código de incidente para ver os dados.</p></div>
+          <div class="row" style="margin-top:10px"><a class="btn ghost" id="cPanel" target="_blank" rel="noopener" hidden>Abrir painel ao vivo</a></div>
+        </div>
+        <div class="card ccard">
+          <h3><span class="n">4</span>Cronologia do exercício</h3>
+          <div id="cTime"><p class="note">Sem acionamento.</p></div>
+          <div class="row" style="margin-top:10px"><button class="btn" id="cCopyTime">Copiar cronologia</button></div>
+        </div>
+        <div class="card ccard">
+          <h3>Acesso da coordenação</h3>
+          <p class="note" style="margin-top:0">Envie este link ao Rui. Só funciona com o PIN. Não o partilhe com os participantes.</p>
+          <div class="linkbox" id="cUrl"></div>
+          <div class="row"><button class="btn" id="cCopyUrl">Copiar link da coordenação</button><button class="btn ghost" id="cLock">Bloquear este aparelho</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <dialog id="dlg"><h3 style="font-size:24px">Limpar tudo?</h3><p>Todos os dados, contagens, evacuações e a assinatura serão apagados e a app fica a zero. Esta ação não pode ser anulada.</p><div class="row"><button class="btn red" id="dOk">Sim, limpar tudo</button><button class="btn ghost" id="dNo">Cancelar</button></div></dialog>
 <div class="toast" id="toast"></div>
 
@@ -491,8 +625,9 @@ h4.sub{font:600 14px Oswald,'Arial Narrow',sans-serif;color:var(--mute);margin:1
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const FIELD=location.hash==='#terreno';
+const COORD=location.hash==='#coord';
 if(FIELD)document.body.classList.add('field');
-const KEY='chaos-control-v1'+(FIELD?'-terreno':'');
+const KEY='chaos-control-v1'+(FIELD?'-terreno':COORD?'-coord':'');
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 /* ---------- Firebase Realtime Database (REST + streaming) ---------- */
 const FB='https://chaos-control-405b2-default-rtdb.europe-west1.firebasedatabase.app';
@@ -502,7 +637,7 @@ const cleanCode=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,
 const URLC=cleanCode(new URLSearchParams(location.search).get('c'));
 const BASE=location.origin+location.pathname;
 let CODE='';
-const fbUrl=p=>`${FB}/inc/${CODE}/${p}.json`;
+const fbUrl=p=>p.startsWith('/')?`${FB}${p}.json`:`${FB}/inc/${CODE}/${p}.json`;
 const ESS=new Set();const sseAlive=()=>[...ESS].some(e=>e.readyState===1);
 let pollTick=0;setInterval(()=>pollTick++,1000);
 const pollSkip=()=>sseAlive()&&(pollTick%25>5);
@@ -533,8 +668,8 @@ const blankUi=()=>({tab:'cmd',stSel:null,pedCol:0,tst:{cur:'walk',trail:[],res:n
 const blank=()=>({inc:{},roles:{},meth:{},checks:{},counts:{p0:0,p1:0,p2:0,p3:0},log:[],evac:[],posit:{estado:'Em curso'},sig:'',start:Date.now(),meios:{},meiosOut:[],reforco:{},reforcoOut:[],incId:rid(),rm:[],ui:blankUi()});
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){S=blank()}
 S.ui=Object.assign(blankUi(),S.ui||{});if(!S.incId)S.incId=rid();
-if(location.hash!=='#painel'&&!FIELD){if(URLC&&URLC!==S.code){S=blank();S.ui=blankUi();S.code=URLC}if(!S.code)S.code=newCode();CODE=S.code;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{history.replaceState(null,'',BASE+'?c='+CODE+location.hash)}catch(e){}}
-else{let fc=URLC;try{if(!fc)fc=cleanCode(localStorage.getItem('chaos-code-f'));if(fc)localStorage.setItem('chaos-code-f',fc)}catch(e){}CODE=fc;if(CODE){try{history.replaceState(null,'',BASE+'?c='+CODE+location.hash)}catch(e){}}}if(!S.rm)S.rm=[];if(!S.ui.q)S.ui.q=[];
+if(location.hash!=='#painel'&&!FIELD&&!COORD){if(URLC&&URLC!==S.code){S=blank();S.ui=blankUi();S.code=URLC}if(!S.code)S.code=newCode();CODE=S.code;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{history.replaceState(null,'',BASE+'?c='+CODE+location.hash)}catch(e){}}
+else if(!COORD){let fc=URLC;try{if(!fc)fc=cleanCode(localStorage.getItem('chaos-code-f'));if(fc)localStorage.setItem('chaos-code-f',fc)}catch(e){}CODE=fc;if(CODE){try{history.replaceState(null,'',BASE+'?c='+CODE+location.hash)}catch(e){}}}if(!S.rm)S.rm=[];if(!S.ui.q)S.ui.q=[];
 let pushLive=()=>{};
 const save=()=>{try{markChange()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}pushLive()};
 const hhmm=t=>new Date(t).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});
@@ -914,11 +1049,13 @@ const startMon=()=>{
  document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;try{apply(await ref.get())}catch(e){}});
 };
 setInterval(updStamp,5000);
-addEventListener('hashchange',()=>{if((location.hash==='#terreno')!==FIELD){location.reload();return}if(MON())startMon();else{document.body.classList.remove('mon')}});
+addEventListener('hashchange',()=>{if((location.hash==='#terreno')!==FIELD||(location.hash==='#coord')!==COORD){location.reload();return}if(MON())startMon();else{document.body.classList.remove('mon')}});
 if(MON()){document.body.classList.add('mon');$('#mUpd').textContent='A ligar…'}
 (async()=>{
  await new Promise(r=>setTimeout(r,0));DB=CODE?FDB:null;canWrite=true;
+ if(COORD){startCoord();return}
  if(MON()){startMon();return}
+ if(CODE)startAlerts();
  if(FIELD){fState();followInc();flush();return}
  subTri();
  if(!DB){liveState('Sem código de incidente.',false);return}
@@ -1007,6 +1144,135 @@ const watchSync=()=>{if(!DB)return;const ref=DB.doc('live/incidente');let first=
   applyLive(d,rch);liveState('Atualizado por outro aparelho às '+hhmm(Date.now()),true)};
  ref.get().then(ap).catch(()=>{});ref.onSnapshot(ap,()=>{});
  setInterval(async()=>{if(document.hidden||first||pollSkip())return;try{ap(await ref.get())}catch(e){}},4000)};
+/* ================= ALERTAS E SITUAÇÕES (equipas) ================= */
+let AC=null;const unlockAudio=()=>{try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}};
+document.addEventListener('pointerdown',unlockAudio,{passive:true});document.addEventListener('keydown',unlockAudio);
+let alarmT=0;
+const beep=(f,d,at)=>{try{const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.35,at+.02);g.gain.exponentialRampToValueAtTime(.0001,at+d);o.connect(g).connect(AC.destination);o.start(at);o.stop(at+d+.05)}catch(e){}};
+const alarm=(kind)=>{try{navigator.vibrate&&navigator.vibrate(kind==='inj'?[300,150,300]:[600,250,600,250,600,250,600])}catch(e){}
+ if(!AC)return;const t0=AC.currentTime;if(kind==='inj'){beep(880,.18,t0);beep(1175,.25,t0+.25);return}
+ for(let i=0;i<6;i++){beep(960,.35,t0+i*.8);beep(720,.35,t0+i*.8+.4)}};
+const ackK=id=>'chaos-ack-'+CODE+'-'+id;
+const acked=id=>{try{return !!localStorage.getItem(ackK(id))}catch(e){return false}};
+let curAlert=null,INJ=[],ovItem=null;
+const alertRows=a=>{const r=(k,v,big)=>v?`<div class="alrow"><dt>${k}</dt><dd class="${big?'big':''}">${esc(v)}</dd></div>`:'';
+ const meios=Object.entries(a.meios||{}).filter(([k,q])=>+q>0).map(([k,q])=>`${q} ${MLAB[k]||k}`).concat((a.meiosOut||[]).filter(o=>+o.q>0).map(o=>`${o.q} ${o.n}`)).join(', ');
+ return `<dl style="margin:0">${r('OCORRÊNCIA',a.tipo,true)}${r('LOCAL',a.local,true)}${r('LOCALIDADE',a.localidade)}${r('COORDENADAS',a.lat?`${a.lat}, ${a.lon}`:'')}${r('VÍTIMAS REPORTADAS',a.vit!==''&&a.vit!=null?String(a.vit):'')}${r('PERIGOS',(a.haz||[]).join(', '))}${r('MEIOS ACIONADOS',meios)}${r('PONTO DE ENCONTRO / ZCR',a.zcr)}${r('CANAL RÁDIO',a.canal)}${r('INFORMAÇÃO',a.info)}${r('Nº OCORRÊNCIA',a.num)}</dl>${a.lat?`<p style="margin:10px 0 0"><a href="https://www.google.com/maps?q=${encodeURIComponent(a.lat+','+a.lon)}" target="_blank" rel="noopener" style="color:#9fe0a8;font-weight:600">Abrir no mapa ↗</a></p>`:''}`};
+const showOv=(item,kind,sound)=>{ovItem={item,kind};const box=$('#alBox');box.classList.toggle('inj',kind==='inj');
+ $('#alTitle').textContent=kind==='inj'?'SITUAÇÃO · '+(item.titulo||'Nova informação'):'ALERTA · ACIONAMENTO';$('#alTime').textContent=hhmm(item.t);
+ $('#alBody').innerHTML=kind==='inj'?`<div class="injtxt">${esc(item.texto||'')}</div>`:alertRows(item);
+ $('#alMeth').hidden=!(kind==='alert'&&!FIELD);
+ const done=acked(item.id);$('#alAck').textContent=done?'FECHAR':(kind==='inj'?'RECEBIDO':'RECEBIDO · A CAMINHO');
+ $('#alOv').hidden=false;if(sound&&!done)alarm(kind)};
+const nextPending=()=>{if(curAlert&&!acked(curAlert.id))return showOv(curAlert,'alert',false);const p=INJ.find(v=>!acked(v.id));if(p)return showOv(p,'inj',false);$('#alOv').hidden=true;ovItem=null};
+$('#alAck').onclick=async()=>{if(!ovItem)return;const {item,kind}=ovItem;if(!acked(item.id)){try{localStorage.setItem(ackK(item.id),String(Date.now()))}catch(e){}
+  const who=FIELD?(String(S.ui.op||'').trim()||'Terreno'):((S.roles&&S.roles.cos)?'PC · '+S.roles.cos:'Posto de Comando');
+  try{await fbFetch('acks/'+item.id+'/'+DEV,{method:'PUT',body:JSON.stringify({t:Date.now(),who:who.slice(0,60),mode:FIELD?'terreno':'comando'})})}catch(e){toast('Sem rede — a confirmação fica por enviar')}}
+ $('#alOv').hidden=true;ovItem=null;renderAlertChip();setTimeout(nextPending,250)};
+$('#alMeth').onclick=()=>{const a=curAlert;if(!a)return;const m=S.meth;
+ if(a.local)m.e=a.local+(a.localidade?', '+a.localidade:'');if(a.lat)setCoord(a.lat,a.lon);
+ if(a.tipo){m.tSel=m.tSel||[];if(TIPOS.includes(a.tipo)){if(!m.tSel.includes(a.tipo))m.tSel.push(a.tipo)}else{if(!m.tSel.includes('Outros'))m.tSel.push('Outros');m.tOut=a.tipo}}
+ (a.haz||[]).forEach(h=>{m.hSel=m.hSel||[];if(!m.hSel.includes(h))m.hSel.push(h)});
+ if((m.estT===''||m.estT==null)&&a.vit!==''&&a.vit!=null)m.estT=String(a.vit);if(a.canal&&!m.canal)m.canal=a.canal;
+ if(!m.m)m.m='Declarado';save();bind();renderAll();toast('Dados do alerta copiados para o METHANE')};
+const renderAlertChip=()=>{let c=$('#alertChip');if(!c){c=document.createElement('span');c.id='alertChip';c.className='chip alchip';c.onclick=()=>{if(curAlert)showOv(curAlert,'alert',false)};const l=document.querySelector('.live');l&&l.prepend(c)}
+ c.hidden=!curAlert;if(curAlert)c.textContent='🚨 Alerta '+hhmm(curAlert.t)};
+const startAlerts=()=>{if(!CODE||MON()||COORD)return;
+ const onAlert=a=>{if(!a||!a.id){curAlert=null;renderAlertChip();return}const isNew=!curAlert||curAlert.id!==a.id;curAlert=a;renderAlertChip();if(isNew&&!acked(a.id))showOv(a,'alert',true)};
+ const onInj=o=>{const mine=FIELD?'terreno':'comando';const L=Object.entries(o||{}).map(([id,v])=>Object.assign({id},v||{})).filter(v=>v.t&&(v.alvo==='todos'||v.alvo===mine)).sort((a,b)=>a.t-b.t);
+  const fresh=L.filter(v=>!acked(v.id)&&!INJ.some(x=>x.id===v.id));INJ=L;if(fresh.length&&$('#alOv').hidden)showOv(fresh[0],'inj',true)};
+ fbListen('alert',onAlert);fbListen('injects',onInj);
+ setInterval(async()=>{if(document.hidden||pollSkip())return;try{onAlert(await fbFetch('alert'))}catch(e){}try{onInj(await fbFetch('injects'))}catch(e){}},6000)};
+
+/* ================= PAINEL DE COORDENAÇÃO ================= */
+const CKEY=String(new URLSearchParams(location.search).get('k')||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,40);
+const sha=async t=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('chaos-control:'+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+const cP=p=>'/coord/'+CKEY+'/'+p;
+let C={meta:null,cfg:{},drafts:{},state:null,tri:{},acks:{},alert:null,injects:{}},cListen=[],aForm={meios:{},meiosOut:[],haz:[]};
+const cSave=(p,v)=>fbFetch(cP(p),{method:'PUT',body:JSON.stringify(v)});
+const startCoord=async()=>{document.body.classList.add('coordmode');
+ const gate=$('#cGate'),msg=$('#cGateMsg');
+ if(!CKEY){gate.hidden=false;$('#cGateNew').hidden=false;
+  $('#cCreate').onclick=async()=>{const a=$('#cPin1').value.trim(),b=$('#cPin2').value.trim();if(!/^\d{4,8}$/.test(a)){msg.textContent='O PIN tem de ter 4 a 8 dígitos.';return}if(a!==b){msg.textContent='Os PIN não coincidem.';return}
+   const k=Array.from(crypto.getRandomValues(new Uint8Array(18)),x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('');const h=await sha(a);
+   try{const r=await fetch(`${FB}/coord/${k}/meta.json`,{method:'PUT',body:JSON.stringify({pin:h,created:Date.now()})});if(!r.ok)throw 0}catch(e){msg.textContent='Não foi possível criar (verifique a rede e as regras do Firebase).';return}
+   try{localStorage.setItem('chaos-coord-'+k,h)}catch(e){}location.href=BASE+'?k='+k+'#coord'};return}
+ let meta=null;try{const r=await fetch(`${FB}${cP('meta')}.json`,{cache:'no-store'});meta=r.ok?await r.json():null}catch(e){}
+ if(!meta||!meta.pin){gate.hidden=false;msg.textContent='Link de coordenação inválido ou sem rede.';return}
+ C.meta=meta;let ok=false;try{ok=localStorage.getItem('chaos-coord-'+CKEY)===meta.pin}catch(e){}
+ if(!ok){gate.hidden=false;$('#cGatePin').hidden=false;const go=async()=>{const h=await sha($('#cPin').value.trim());if(h!==meta.pin){msg.textContent='PIN errado.';$('#cPin').value='';return}try{localStorage.setItem('chaos-coord-'+CKEY,h)}catch(e){}gate.hidden=true;openCoord()};
+  $('#cUnlock').onclick=go;$('#cPin').addEventListener('keydown',e=>{if(e.key==='Enter')go()});return}
+ openCoord()};
+const openCoord=async()=>{$('#cMain').hidden=false;const url=BASE+'?k='+CKEY+'#coord';$('#cUrl').textContent=url;$('#cCopyUrl').onclick=()=>copy(url);
+ $('#cLock').onclick=()=>{try{localStorage.removeItem('chaos-coord-'+CKEY)}catch(e){}location.reload()};
+ $('#aTipo').innerHTML='<option value="">— escolher —</option>'+TIPOS.map(t=>`<option>${esc(t)}</option>`).join('');
+ $('#aTipo').onchange=()=>{$('#aTipoOutL').hidden=$('#aTipo').value!=='Outros';saveForm()};
+ try{const f=JSON.parse(localStorage.getItem('chaos-coord-form-'+CKEY)||'null');if(f)loadForm(f)}catch(e){}
+ renderAForm();
+ ['aNum','aLocal','aLocalidade','aCoord','aVit','aZcr','aCanal','aInfo','aTipoOut'].forEach(id=>$('#'+id).addEventListener('input',saveForm));
+ $('#aHaz').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.c,i=aForm.haz.indexOf(v);if(i<0)aForm.haz.push(v);else aForm.haz.splice(i,1);renderAForm();saveForm()};
+ $('#aMeios').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.mp||b.dataset.mm,d=b.dataset.mp?1:-1;
+  if(k.startsWith('o:')){const o=aForm.meiosOut[+k.slice(2)];o.q=Math.max(0,o.q+d);if(!o.q)aForm.meiosOut.splice(+k.slice(2),1)}else aForm.meios[k]=Math.max(0,(+aForm.meios[k]||0)+d);renderAForm();saveForm()};
+ $('#aMeioAdd').onclick=()=>{const n=$('#aMeioOut').value.trim();if(!n)return;const def=MEIOS.find(m=>m[0].toUpperCase()===n.toUpperCase());if(def)aForm.meios[def[0]]=(+aForm.meios[def[0]]||0)+1;else{const ex=aForm.meiosOut.find(o=>o.n.toUpperCase()===n.toUpperCase());if(ex)ex.q++;else aForm.meiosOut.push({n,q:1})}$('#aMeioOut').value='';renderAForm();saveForm()};
+ $('#aGps').onclick=()=>{const m=$('#aGeoMsg');if(!navigator.geolocation){m.textContent='Sem GPS neste aparelho.';return}m.textContent='A obter localização…';navigator.geolocation.getCurrentPosition(p=>{$('#aCoord').value=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);m.textContent='Localização obtida.';saveForm()},()=>{m.textContent='Localização não permitida.'},{enableHighAccuracy:true,timeout:15000})};
+ $('#aSearch').onclick=async()=>{const q=[$('#aLocal').value,$('#aLocalidade').value].filter(Boolean).join(', '),m=$('#aGeoMsg');if(!q){m.textContent='Escreva o local primeiro.';return}m.textContent='A pesquisar…';
+  try{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=pt&accept-language=pt&q=${encodeURIComponent(q)}`);const j=await r.json();if(j&&j[0]){$('#aCoord').value=(+j[0].lat).toFixed(6)+', '+(+j[0].lon).toFixed(6);m.textContent='Encontrado: '+j[0].display_name;saveForm()}else m.textContent='Local não encontrado.'}catch(e){m.textContent='Pesquisa indisponível.'}};
+ $('#aClear').onclick=()=>{loadForm({});renderAForm();saveForm()};
+ $('#aPreview').onclick=()=>{showOv(buildAlert(true),'alert',false);$('#alAck').textContent='FECHAR PRÉ-VISUALIZAÇÃO';ovItem=null;$('#alAck').onclick=()=>{$('#alOv').hidden=true;$('#alAck').onclick=ackHandler}};
+ $('#aFire').onclick=fireAlert;
+ $('#iAdd').onclick=()=>addDraft(false);$('#iNow').onclick=()=>addDraft(true);
+ $('#iList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.id;if(b.dataset.act==='go')launch(id);if(b.dataset.act==='del'){delete C.drafts[id];cSave('drafts/'+id,null).catch(()=>{});renderDrafts()}};
+ $('#cLink').onclick=()=>{const c=cleanCode($('#cCode').value);if(c.length<6){toast('O código tem 6 caracteres');return}C.cfg.code=c;cSave('cfg',C.cfg).catch(()=>{});linkCode(c)};
+ $('#cCopyTime').onclick=()=>copy(timelineTxt());
+ fbListen(cP('cfg'),v=>{const c=(v&&v.code)||'';if(c&&c!==CODE){$('#cCode').value=c;C.cfg.code=c;linkCode(c)}});
+ fbListen(cP('drafts'),v=>{C.drafts=v||{};renderDrafts()});
+ try{const v=await fetch(`${FB}${cP('cfg')}.json`).then(r=>r.json());if(v&&v.code){$('#cCode').value=v.code;C.cfg=v;linkCode(v.code)}}catch(e){}
+ setInterval(()=>{renderTimeline();renderAStatus()},5000)};
+const ackHandler=$('#alAck').onclick;
+const saveForm=()=>{const f={tipo:$('#aTipo').value,tipoOut:$('#aTipoOut').value,num:$('#aNum').value,local:$('#aLocal').value,localidade:$('#aLocalidade').value,coord:$('#aCoord').value,vit:$('#aVit').value,zcr:$('#aZcr').value,canal:$('#aCanal').value,info:$('#aInfo').value,haz:aForm.haz,meios:aForm.meios,meiosOut:aForm.meiosOut};try{localStorage.setItem('chaos-coord-form-'+CKEY,JSON.stringify(f))}catch(e){}};
+const loadForm=f=>{$('#aTipo').value=f.tipo||'';$('#aTipoOutL').hidden=f.tipo!=='Outros';$('#aTipoOut').value=f.tipoOut||'';['num','local','localidade','coord','vit','zcr','canal','info'].forEach(k=>{$('#a'+k[0].toUpperCase()+k.slice(1)).value=f[k]||''});aForm={haz:f.haz||[],meios:f.meios||{},meiosOut:f.meiosOut||[]}};
+const renderAForm=()=>{$('#aHaz').innerHTML=PERIGOS.filter(p=>p!=='Outros').map(t=>`<button data-c="${esc(t)}" aria-pressed="${aForm.haz.includes(t)}">${esc(t)}</button>`).join('');
+ $('#aMeios').innerHTML=[...MEIOS.map(([k,l])=>({k,n:MLAB[k]||k,l,q:+aForm.meios[k]||0})),...aForm.meiosOut.map((o,i)=>({k:'o:'+i,n:o.n,l:'Outro',q:o.q}))].map(m=>`<div class="mv ${m.q?'on':''}"><button data-mm="${esc(m.k)}" aria-label="Retirar">−</button><div><b>${esc(m.n)}</b><span>${m.q}</span><small>${esc(m.l)}</small></div><button data-mp="${esc(m.k)}" aria-label="Adicionar">+</button></div>`).join('')};
+const buildAlert=prev=>{const cm=($('#aCoord').value||'').match(/(-?\d{1,2}[.,]\d+)\s*[,;\s]\s*(-?\d{1,3}[.,]\d+)/);const tipo=$('#aTipo').value==='Outros'?($('#aTipoOut').value.trim()||'Outros'):$('#aTipo').value;
+ return {id:prev?'preview':rid(),t:Date.now(),tipo,num:$('#aNum').value.trim(),local:$('#aLocal').value.trim(),localidade:$('#aLocalidade').value.trim(),lat:cm?(+cm[1].replace(',','.')).toFixed(6):'',lon:cm?(+cm[2].replace(',','.')).toFixed(6):'',vit:$('#aVit').value,zcr:$('#aZcr').value.trim(),canal:$('#aCanal').value.trim(),info:$('#aInfo').value.trim(),haz:aForm.haz.slice(),meios:Object.assign({},aForm.meios),meiosOut:aForm.meiosOut.slice()}};
+const fireAlert=async()=>{if(!CODE){toast('Ligue primeiro o código do incidente');return}const a=buildAlert(false);if(!a.tipo&&!a.local){toast('Preencha pelo menos o tipo ou o local');return}
+ if(!$('#aFire').dataset.armed){$('#aFire').dataset.armed='1';$('#aFire').textContent='Confirmar ACIONAMENTO';setTimeout(()=>{delete $('#aFire').dataset.armed;$('#aFire').textContent='🚨 ACIONAR'},5000);return}
+ delete $('#aFire').dataset.armed;$('#aFire').textContent='🚨 ACIONAR';
+ try{await fbFetch('alert',{method:'PUT',body:JSON.stringify(a)});C.alert=a;toast('Acionamento enviado às '+hhmm(a.t));renderAStatus();renderTimeline()}catch(e){toast('Falhou o envio — verifique a rede')}};
+const addDraft=async now=>{const titulo=$('#iTit').value.trim(),texto=$('#iTxt').value.trim(),alvo=$('#iAlvo').value;if(!titulo&&!texto){toast('Escreva a situação');return}
+ const id=rid(),d={titulo,texto,alvo,c:Date.now()};C.drafts[id]=d;try{await cSave('drafts/'+id,d)}catch(e){}$('#iTit').value='';$('#iTxt').value='';renderDrafts();if(now)launch(id)};
+const launch=async id=>{const d=C.drafts[id];if(!d)return;if(!CODE){toast('Ligue primeiro o código do incidente');return}const t=Date.now();
+ try{await fbFetch('injects/'+id,{method:'PUT',body:JSON.stringify({t,titulo:d.titulo,texto:d.texto,alvo:d.alvo})});d.rel=t;d.code=CODE;await cSave('drafts/'+id,d);renderDrafts();toast('Situação lançada: '+(d.titulo||''))}catch(e){toast('Falhou o envio — verifique a rede')}};
+const ackList=id=>Object.values((C.acks||{})[id]||{}).sort((a,b)=>a.t-b.t);
+const ALV={todos:'Todos',comando:'Posto de Comando',terreno:'Terreno'};
+const renderDrafts=()=>{const L=Object.entries(C.drafts||{}).sort((a,b)=>(a[1].c||0)-(b[1].c||0));
+ $('#iList').innerHTML=L.length?L.map(([id,d])=>{const rel=d.rel&&d.code===CODE,ak=ackList(id);return `<div class="inj ${rel?'rel':''}"><b>${esc(d.titulo||'(sem título)')}</b> <span class="meta">→ ${ALV[d.alvo]||'Todos'}</span><p>${esc(d.texto||'')}</p><div class="row" style="align-items:center">${rel?`<span class="meta">Lançada às ${hhmm(d.rel)} · ${ak.length} confirmação(ões)${ak.length?': '+ak.map(a=>esc(a.who)+' '+hhmm(a.t)).join(', '):''}</span>`:`<button class="btn red" data-act="go" data-id="${esc(id)}" style="min-height:42px">Lançar</button>`}<button class="x" data-act="del" data-id="${esc(id)}">Apagar</button></div></div>`}).join(''):'<p class="note">Sem situações preparadas. Escreva acima e guarde-as para lançar durante o exercício.</p>'};
+const renderAStatus=()=>{const a=C.alert;const el=$('#aStatus');if(!a||!a.id){el.innerHTML='<p class="note">Ainda sem acionamento neste incidente.</p>';return}
+ const ak=ackList(a.id);el.innerHTML=`<p style="margin:0 0 6px;font:600 15px Oswald,'Arial Narrow',sans-serif">Acionado às ${hhmm(a.t)} · ${esc(a.tipo||'')} ${a.local?'· '+esc(a.local):''}</p>${ak.length?`<table class="acks"><thead><tr><th>Recebido por</th><th>Hora</th><th>Tempo</th></tr></thead><tbody>${ak.map(x=>`<tr><td>${esc(x.who)} <span class="note">(${x.mode==='terreno'?'terreno':'comando'})</span></td><td>${hhmm(x.t)}</td><td>${mmss(x.t-a.t)}</td></tr>`).join('')}</tbody></table>`:'<p class="note">À espera de confirmação ("Recebido") das equipas…</p>'}`};
+const mmss=ms=>{if(ms==null||isNaN(ms))return '—';const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const linkCode=c=>{cListen.forEach(u=>{try{u()}catch(e){}});cListen=[];CODE=c;C.state=null;C.acks={};C.alert=null;
+ $('#cTitle').textContent='Incidente '+c;$('#cInfo').textContent='Ligado ao código '+c+'. Os acionamentos e situações vão para todos os aparelhos com este código.';
+ const pl=$('#cPanel');pl.hidden=false;pl.href=BASE+'?c='+c+'#painel';
+ cListen.push(fbListen('state',v=>{try{C.state=v&&v.s?JSON.parse(v.s):null}catch(e){}renderLive();renderTimeline()}));
+ cListen.push(fbListen('acks',v=>{C.acks=v||{};renderAStatus();renderDrafts();renderTimeline()}));
+ cListen.push(fbListen('alert',v=>{C.alert=v&&v.id?v:null;renderAStatus();renderTimeline()}));
+ renderDrafts();renderAStatus();
+ if(!linkCode.poll)linkCode.poll=setInterval(async()=>{if(document.hidden||pollSkip()||!CODE)return;try{const v=await fbFetch('state');C.state=v&&v.s?JSON.parse(v.s):null;renderLive()}catch(e){}try{C.acks=(await fbFetch('acks'))||{};renderAStatus()}catch(e){}},6000)};
+const renderLive=()=>{const d=C.state,el=$('#cLive');if(!d){el.innerHTML='<p class="note">O Posto de Comando ainda não enviou dados para este código.</p>';return}
+ const c=Object.assign({p0:0,p1:0,p2:0,p3:0},d.counts||{}),tot=ORD.reduce((a,k)=>a+(+c[k]||0),0),e=estOf(d),ev=(d.evac||[]).length,me=d.meth||{};
+ el.innerHTML=`<div class="lsum"><span style="background:#000;border:1px solid var(--red)">${tot}<small>TOTAL</small></span>${ORD.map(k=>`<span class="${P[k].c}">${+c[k]||0}<small>${P[k].n}</small></span>`).join('')}</div>
+ <dl class="kv" style="margin-top:10px"><dt>Estimado</dt><dd>${e.t!=null?e.t+' (diferença '+dif(e.t,tot)+')':'—'}</dd><dt>Evacuadas</dt><dd>${ev} · por evacuar ${Math.max(0,(+c.p1||0)+(+c.p2||0)+(+c.p3||0)-ev)}</dd><dt>METHANE · M</dt><dd>${esc(me.m||'—')}</dd><dt>Local</dt><dd>${esc(me.e||'—')}</dd><dt>COS</dt><dd>${esc((d.roles||{}).cos||'—')}</dd><dt>Situação</dt><dd>${esc((d.posit||{}).estado||'—')}</dd></dl>`};
+const tlRows=()=>{const a=C.alert,d=C.state||{},t0=a&&a.t,rows=[];const add=(lab,t)=>{if(t)rows.push([lab,t])};
+ add('Acionamento (alerta enviado)',t0);const ak=a?ackList(a.id):[];add('Primeira confirmação "Recebido"',ak[0]&&ak[0].t);
+ const ck=Object.values(d.checks||{}).filter(Boolean).sort((x,y)=>x-y);add('Primeira ação do guia de comando',ck[0]);
+ const me=d.meth||{};if(me.rh)add('Registo do METHANE (hora indicada)',new Date(me.rh).getTime());
+ const lg=(d.log||[]).filter(l=>l.d>0).map(l=>l.t).sort((x,y)=>x-y);add('Primeira vítima triada',lg[0]);add('Última vítima triada',lg[lg.length-1]);
+ const ev=(d.evac||[]).map(e=>e.t).sort((x,y)=>x-y);add('Primeira evacuação',ev[0]);add('Última evacuação',ev[ev.length-1]);
+ Object.entries(C.drafts||{}).filter(([id,x])=>x.rel&&x.code===CODE).forEach(([id,x])=>add('Situação lançada: '+(x.titulo||''),x.rel));
+ return rows.sort((x,y)=>x[1]-y[1]).map(([l,t])=>[l,t,t0?mmss(t-t0):'—'])};
+const renderTimeline=()=>{const r=tlRows(),el=$('#cTime');el.innerHTML=r.length?`<table class="tl"><tbody>${r.map(([l,t,e])=>`<tr><td>${esc(l)}</td><td>${hhmm(t)}</td><td>${e}</td></tr>`).join('')}</tbody></table><p class="note" style="margin:6px 0 0">Última coluna: tempo decorrido desde o acionamento.</p>`:'<p class="note">Sem acionamento.</p>'};
+const timelineTxt=()=>`CRONOLOGIA — CHAOS CONTROL · Incidente ${CODE}\n`+tlRows().map(([l,t,e])=>`${hhmm(t)}  (+${e})  ${l}`).join('\n');
+
 /* ---------- TABS / INIT ---------- */
 const show=id=>{if(FIELD&&id!=='start'&&id!=='tst')id='start';const prev=S.ui.tab;if(prev&&prev!==id)S.ui.scroll[prev]=scrollY;S.ui.tab=id;save();$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));$$('main>section').forEach(s=>s.hidden=s.id!==id);if(id==='rep'){requestAnimationFrame(sizeSig);const m=S.meth||{};if(m.lat!=null&&m.lat!==''&&S.ui.hospFor!==(+m.lat)+','+(+m.lon))setTimeout(findHosp,300)}requestAnimationFrame(()=>window.scrollTo({top:S.ui.scroll[id]||0}))};
 $$('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
