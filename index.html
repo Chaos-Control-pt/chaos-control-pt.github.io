@@ -210,6 +210,19 @@ body.mon #painel{display:block}body.mon{padding-bottom:0}
 body.field nav{grid-template-columns:1fr 1fr}
 body.field nav button[data-tab=cmd],body.field nav button[data-tab=cnt],body.field nav button[data-tab=rep]{display:none}
 body.field #t0{display:none}body.field #t0:empty{display:none}
+.seg4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+@media(min-width:700px){.seg4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.seg4 button,.chips button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;border-radius:10px;border:2px solid #444;background:#1a1a1d;font:600 15px Oswald,'Arial Narrow',sans-serif;line-height:1.15}
+.seg4 button{min-height:52px;padding:8px 6px;display:grid;place-items:center}
+.seg4 button[aria-pressed=true]{background:var(--red);border-color:#ff6b6b;color:#fff}
+.seg4 button[aria-pressed=true][data-v="Não requerido"]{background:#333;border-color:#888}
+.seg4 button[aria-pressed=true][data-v="Em standby / alerta"]{background:#7a5a00;border-color:var(--p2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.chips button{min-height:44px;padding:8px 12px}
+.chips button[aria-pressed=true]{background:#2a0d0d;border-color:var(--red);color:#fff}
+.chips button[aria-pressed=true]::before{content:'✓ ';color:#ff8f8f}
+.seg4 button:focus-visible,.chips button:focus-visible{outline:2px solid var(--yel)}
+h4.sub{font:600 14px Oswald,'Arial Narrow',sans-serif;color:var(--mute);margin:14px 0 4px;letter-spacing:.5px}
 .gate{position:fixed;inset:0;z-index:60;background:radial-gradient(circle at 50% 30%,#2a0606,#000 70%);display:grid;place-items:center;padding:20px}
 .gbox{width:min(100%,380px);text-align:center}.gbox h2{font-size:40px;margin:10px 0}.gbox p{color:#ccc}
 .codebig{font:400 clamp(40px,12vw,64px)/1 Anton,Impact,sans-serif;letter-spacing:6px;text-align:center;background:#000;border:2px solid var(--red);border-radius:12px;padding:12px 6px;margin:6px 0 10px}
@@ -269,22 +282,33 @@ body.field #t0{display:none}body.field #t0:empty{display:none}
   <div class="card">
     <h3>1º Ponto de situação · METHANE</h3>
     <div class="mth">
-      <div class="mt"><span class="ml"><b>M</b> · Major incident</span><span class="note">Declarado acidente multivítimas?</span>
-        <div class="seg" id="segM"><button data-v="Sim">SIM</button><button data-v="Não">NÃO</button></div></div>
-      <div class="mt"><span class="ml"><b>E</b> · Exact location</span>
-        <input data-f="meth.e" placeholder="Local / morada / ponto de referência">
-        <div class="row" style="margin-top:8px"><button class="btn red" id="gps">📍 Obter localização</button><a class="btn ghost" id="mapLink" target="_blank" rel="noopener" hidden>Abrir no mapa</a></div>
+      <div class="mt"><span class="ml"><b>M</b> · Major incident <span class="note">(Incidente maior)</span></span><span class="note">Estado da ocorrência</span>
+        <div class="seg4" id="segM"><button data-v="Declarado">Declarado</button><button data-v="Confirmado">Confirmado</button><button data-v="Em standby / alerta">Em standby / alerta</button><button data-v="Não requerido">Não requerido</button></div></div>
+      <div class="mt"><span class="ml"><b>E</b> · Exact location <span class="note">(Localização exata)</span></span><span class="note">GPS / Morada / Pontos de referência</span>
+        <label style="margin-top:6px">Morada / Via / KM / Pontos de referência visíveis<input data-f="meth.e" id="mMorada" placeholder="Ex.: A1 km 72, junto à área de serviço"></label>
+        <label style="margin-top:8px">Coordenadas Siresp<input data-f="meth.siresp" id="mSiresp" placeholder="Ex.: 39°14'10.3&quot;N 8°41'09.2&quot;W"></label>
+        <div class="row" style="margin-top:8px"><button class="btn red" id="gps">📍 GPS</button><button class="btn" id="geoSearch">🔍 Pesquisar</button><a class="btn ghost" id="mapLink" target="_blank" rel="noopener" hidden>Abrir no mapa</a></div>
         <div class="coord" id="coordTxt">Sem coordenadas.</div>
         <input id="coordIn" placeholder="Ou cole coordenadas / link do Google Maps (ex.: 39.2362, -8.6859)">
         <p class="note" id="gpsMsg" style="margin:4px 0 0"></p></div>
-      <div class="mt"><span class="ml"><b>T</b> · Type</span><input data-f="meth.t" placeholder="Tipo: colisão, desabamento, explosão…"></div>
-      <div class="mt"><span class="ml"><b>H</b> · Hazards</span><input data-f="meth.h" placeholder="Perigos presentes e potenciais"></div>
-      <div class="mt"><span class="ml"><b>A</b> · Access</span><input data-f="meth.a" placeholder="Acessos, corredores, ZCR"></div>
-      <div class="mt"><span class="ml"><b>N</b> · Number <span class="note">(automático: triagem START / TST)</span></span><div class="nbox" id="methN"></div></div>
-      <div class="mt"><span class="ml"><b>E</b> · Emergency services <span class="note">(meios presentes)</span></span>
+      <div class="mt"><span class="ml"><b>T</b> · Type of incident <span class="note">(Tipo de incidente)</span></span><span class="note">Natureza do evento</span>
+        <div class="chips" id="chT"></div><input data-f="meth.tOut" id="tOut" placeholder="Outros — especifique" hidden></div>
+      <div class="mt"><span class="ml"><b>H</b> · Hazards present &amp; potential <span class="note">(Perigos)</span></span><span class="note">Riscos ativos e futuros</span>
+        <div class="chips" id="chH"></div><input data-f="meth.hOut" id="hOut" placeholder="Outros — especifique" hidden></div>
+      <div class="mt"><span class="ml"><b>A</b> · Access &amp; egress <span class="note">(Acessos e rotas)</span></span><span class="note">Circulação tática</span>
+        <div class="grid" style="margin-top:6px"><label>Rota de entrada<input data-f="meth.aIn"></label><label>Rota de saída<input data-f="meth.aOut"></label><label>Ponto de trânsito (PT)<input data-f="meth.aPT"></label><label>Obstáculos<input data-f="meth.aObs"></label></div></div>
+      <div class="mt"><span class="ml"><b>N</b> · Number &amp; severity <span class="note">(automático: triagem START / TST)</span></span><div class="nbox" id="methN"></div></div>
+      <div class="mt"><span class="ml"><b>E</b> · Emergency services <span class="note">(Serviços)</span></span><span class="note">Meios no local e reforço necessário</span>
+        <h4 class="sub">MEIOS NO LOCAL</h4>
         <div class="mgr" id="meiosGrid"></div>
-        <div class="row" style="margin-top:10px"><input id="outroN" placeholder="Outro meio (ex.: VTGC)" style="flex:1 1 160px;margin:0"><button class="btn" id="outroAdd">Adicionar</button></div>
-        <label style="margin-top:10px">Meios necessários / reforços pedidos<input data-f="meth.nec" placeholder="Ex.: +2 ABSC, VMER"></label></div>
+        <div class="row" style="margin-top:8px"><input id="outroN" placeholder="Outros (ex.: VTGC)" style="flex:1 1 160px;margin:0"><button class="btn" id="outroAdd">Adicionar</button></div>
+        <h4 class="sub">REFORÇO NECESSÁRIO</h4>
+        <div class="mgr" id="refGrid"></div>
+        <div class="row" style="margin-top:8px"><input id="outroR" placeholder="Outros (ex.: VE)" style="flex:1 1 160px;margin:0"><button class="btn" id="outroRAdd">Adicionar</button></div></div>
+      <div class="mt"><span class="ml">Registo</span>
+        <div class="grid" style="margin-top:6px"><label>Hora de registo<div class="row" style="flex-wrap:nowrap;gap:6px"><input type="datetime-local" data-f="meth.rh" id="mRh"><button class="btn ghost" id="rhNow" style="margin-top:4px;flex:none">Agora</button></div></label><label>Emissor (indicativo)<input data-f="meth.em"></label><label>Receptor (central)<input data-f="meth.rc"></label></div></div>
+      <div class="mt"><span class="ml">Contactos táticos críticos</span>
+        <div class="grid" style="margin-top:6px"><label>CODU / Central<input data-f="meth.codu" inputmode="tel"></label><label>Posto de Comando<input data-f="meth.pc"></label><label>Canal rádio (SIRESP)<input data-f="meth.canal"></label><label>Comandante de Operações de Socorro (COS)<input data-f="roles.cos"></label></div></div>
     </div>
     <div class="row" style="margin-top:12px"><button class="btn ghost" id="cpMeth">Copiar METHANE</button></div>
   </div>
@@ -472,7 +496,7 @@ const FDB={doc:p=>{const fp=pathOf(p),id=p.split('/').pop();return{
    onSnapshot:(next,err)=>fbListen('tri',v=>next({docs:toDocs(v,flt)}))});return q([])}};
 
 const blankUi=()=>({tab:'cmd',stSel:null,pedCol:0,tst:{cur:'walk',trail:[],res:null},evP:'p1',scroll:{}});
-const blank=()=>({inc:{},roles:{},meth:{},checks:{},counts:{p0:0,p1:0,p2:0,p3:0},log:[],evac:[],posit:{estado:'Em curso'},sig:'',start:Date.now(),meios:{},meiosOut:[],incId:rid(),rm:[],ui:blankUi()});
+const blank=()=>({inc:{},roles:{},meth:{},checks:{},counts:{p0:0,p1:0,p2:0,p3:0},log:[],evac:[],posit:{estado:'Em curso'},sig:'',start:Date.now(),meios:{},meiosOut:[],reforco:{},reforcoOut:[],incId:rid(),rm:[],ui:blankUi()});
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){S=blank()}
 S.ui=Object.assign(blankUi(),S.ui||{});if(!S.incId)S.incId=rid();
 if(location.hash!=='#painel'&&!FIELD){if(URLC&&URLC!==S.code){S=blank();S.ui=blankUi();S.code=URLC}if(!S.code)S.code=newCode();CODE=S.code;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{history.replaceState(null,'',BASE+'?c='+CODE+location.hash)}catch(e){}}
@@ -488,32 +512,59 @@ const ORD=['p1','p2','p3','p0'];
 /* ---------- COMANDO ---------- */
 const ROLES=[['cos','Comandante das Operações de Socorro (COS)'],['tri','Responsável Triagem'],['trat','Responsável Tratamento / PMA'],['transp','Responsável Transporte / Evacuação'],['seg','Responsável Segurança'],['log','Responsável Logística / ZCR'],['med','Médico / Enf. regulador (INEM)']];
 $('#roles').innerHTML=ROLES.map(([k,l])=>`<label>${l}<input data-f="roles.${k}"></label>`).join('');
-const METH=[['m','M · Major incident'],['e','E · Exact location'],['t','T · Type'],['h','H · Hazards'],['a','A · Access'],['n','N · Number'],['e2','E · Emergency services']];
-const MEIOS=[['ABSC','Ambulância socorro'],['ABTM','Amb. transporte múltiplo'],['ABCI','Amb. cuidados intensivos'],['VDTD','Transporte de doentes'],['VUCI','Urbano combate incêndios'],['VLCI','Ligeiro combate incêndios'],['VFCI','Florestal combate incêndios'],['VSAE','Socorro e assist. especial'],['VSAT','Socorro e assist. tático'],['VTTU','Tanque tático urbano'],['VPMA','Proteção multirriscos e ambiente'],['PMA','Posto médico avançado'],['VCOT','Comando tático'],['VCOC','Comando e comunicações'],['VOPE','Operações específicas'],['VE','Veículo escada'],['VMER','INEM · médica'],['SIV','INEM · suporte imed. vida'],['HEMS','Helicóptero INEM'],['GNR','Guarda Nacional Republicana'],['PSP','Polícia de Segurança Pública']];
-S.meios=S.meios||{};S.meiosOut=S.meiosOut||[];
-const meiosList=d=>{const m=d.meios||{},o=d.meiosOut||[];return [...MEIOS.map(([k])=>[k,+m[k]||0]),...o.map(x=>[x.n,+x.q||0])].filter(x=>x[1]>0)};
+const METH=[['m','M · Major incident'],['e','E · Exact location'],['t','T · Type of incident'],['h','H · Hazards'],['a','A · Access & egress'],['n','N · Number & severity'],['e2','E · Emergency services'],['reg','Registo'],['ct','Contactos táticos']];
+const TIPOS=['Colisão Rodoviária','Colisão Ferroviária','Incêndio Urbano','Incêndio Florestal','HazMat / Químico','Colapso / Escombros','Explosão','Agressão','Outros'];
+const PERIGOS=['Fogo / Explosão','Energia Elétrica','Fumos / Gás Tóxico','Derrame Combustível','Instabilidade Estrutural','Meteorologia Adversa','Outros'];
+const MEIOS=[['ABSC','Ambulância socorro'],['VUCI','Urbano combate incêndios'],['VECI','Esp. combate incêndios'],['VSAT','Socorro e assist. tático'],['VMER','INEM · médica'],['SIV','INEM · suporte imed. vida'],['MOTA','Mota Emerg.'],['PSP','Polícia Seg. Pública'],['GNR','Guarda Nac. Republicana'],['PMun','Polícia Municipal'],['PoliMar','Polícia Marítima'],['SMPC','Serv. Mun. Proteção Civil']];
+const REFORCO=[['ABSC','Ambulância socorro'],['VUCI','Urbano combate incêndios'],['VECI','Esp. combate incêndios'],['VSAT','Socorro e assist. tático'],['Hazmat','Matérias perigosas'],['VMER','INEM · médica'],['SIV','INEM · suporte imed. vida'],['HELI','Helicóptero'],['CAPIC','Coord. psicossocial'],['PSP','Polícia Seg. Pública'],['GNR','Guarda Nac. Republicana'],['PMun','Polícia Municipal'],['PoliMar','Polícia Marítima'],['SMPC','Serv. Mun. Proteção Civil']];
+const MLAB={MOTA:'Mota Emerg.'};
+S.meios=S.meios||{};S.meiosOut=S.meiosOut||[];S.reforco=S.reforco||{};S.reforcoOut=S.reforcoOut||[];
+const listOf=(defs,obj,out)=>[...defs.map(([k])=>[MLAB[k]||k,+(obj||{})[k]||0]),...(out||[]).map(x=>[x.n,+x.q||0])].filter(x=>x[1]>0);
+const meiosList=d=>listOf(MEIOS,d.meios,d.meiosOut);
 const srcCount=d=>{const r={};(d.log||[]).forEach(l=>{r[l.src]=(r[l.src]||0)+(+l.d||0)});return r};
-const methVal=(k,d)=>{const me=d.meth||{},c=Object.assign({p0:0,p1:0,p2:0,p3:0},d.counts||{});
- if(k==='e')return [me.e,me.lat!=null&&me.lat!==''?`${me.lat}, ${me.lon}`:''].filter(Boolean).join(' · ')||'-';
+const selTxt=(sel,out,legacy)=>{const a=(sel||[]).filter(x=>x!=='Outros');if((sel||[]).includes('Outros'))a.push('Outros'+(out?': '+out:''));return a.join(', ')||legacy||'-'};
+const methVal=(k,d)=>{const me=d.meth||{},c=Object.assign({p0:0,p1:0,p2:0,p3:0},d.counts||{}),ro=d.roles||{};
+ if(k==='m')return me.m||'-';
+ if(k==='e')return [me.e,me.siresp?'Siresp '+me.siresp:'',me.lat!=null&&me.lat!==''?`${me.lat}, ${me.lon}`:''].filter(Boolean).join(' · ')||'-';
+ if(k==='t')return selTxt(me.tSel,me.tOut,me.t);
+ if(k==='h')return selTxt(me.hSel,me.hOut,me.h);
+ if(k==='a'){const p=[['Entrada',me.aIn],['Saída',me.aOut],['PT',me.aPT],['Obstáculos',me.aObs]].filter(x=>x[1]).map(x=>x[0]+': '+x[1]);return p.join(' · ')||me.a||'-'}
  if(k==='n'){const t=ORD.reduce((a,x)=>a+(+c[x]||0),0),sc=srcCount(d);return `${t} vítimas — P1 ${c.p1}, P2 ${c.p2}, P3 ${c.p3}, P0 ${c.p0}`+(t?` (START ${sc.START||0}, TST ${sc.TST||0}${sc.manual?`, manual ${sc.manual}`:''})`:'')}
- if(k==='e2'){const l=meiosList(d).map(([n,q])=>`${q} ${n}`).join(', ');return (l||'Sem meios registados')+(me.nec?` | Necessários: ${me.nec}`:'')}
+ if(k==='e2'){const l=meiosList(d).map(([n,q])=>`${q} ${n}`).join(', '),r=listOf(REFORCO,d.reforco,d.reforcoOut).map(([n,q])=>`${q} ${n}`).join(', ');return `No local: ${l||'-'} | Reforço: ${r||(me.nec||'-')}`}
+ if(k==='reg')return [me.rh?dt(me.rh):'',me.em?'Emissor '+me.em:'',me.rc?'Receptor '+me.rc:''].filter(Boolean).join(' · ')||'-';
+ if(k==='ct')return [me.codu?'CODU '+me.codu:'',me.pc?'PC '+me.pc:'',me.canal?'Canal '+me.canal:'',ro.cos?'COS '+ro.cos:''].filter(Boolean).join(' · ')||'-';
  return me[k]||'-'};
-const renderSeg=()=>$$('#segM button').forEach(b=>b.setAttribute('aria-pressed',S.meth.m===b.dataset.v));
-$('#segM').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.meth.m=S.meth.m===b.dataset.v?'':b.dataset.v;save();renderSeg()};
-const renderMeios=()=>{const all=[...MEIOS.map(([k,l])=>({k,l,q:+S.meios[k]||0})),...S.meiosOut.map((o,i)=>({k:'o:'+i,n:o.n,l:'Outro',q:+o.q||0}))];
- $('#meiosGrid').innerHTML=all.map(m=>`<div class="mv ${m.q?'on':''}"><button data-mm="${esc(m.k)}" aria-label="Retirar">−</button><div><b>${esc(m.n||m.k)}</b><span>${m.q}</span><small>${esc(m.l)}</small></div><button data-mp="${esc(m.k)}" aria-label="Adicionar">+</button></div>`).join('')};
-$('#meiosGrid').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.mp||b.dataset.mm,d=b.dataset.mp?1:-1;
- if(k.startsWith('o:')){const o=S.meiosOut[+k.slice(2)];o.q=Math.max(0,(+o.q||0)+d);if(!o.q&&d<0)S.meiosOut.splice(+k.slice(2),1)}else S.meios[k]=Math.max(0,(+S.meios[k]||0)+d);
+const renderSeg=()=>{$$('#segM button').forEach(b=>b.setAttribute('aria-pressed',S.meth.m===b.dataset.v));
+ $('#chT').innerHTML=TIPOS.map(t=>`<button data-c="${esc(t)}" aria-pressed="${(S.meth.tSel||[]).includes(t)}">${esc(t)}</button>`).join('');
+ $('#chH').innerHTML=PERIGOS.map(t=>`<button data-c="${esc(t)}" aria-pressed="${(S.meth.hSel||[]).includes(t)}">${esc(t)}</button>`).join('');
+ $('#tOut').hidden=!(S.meth.tSel||[]).includes('Outros');$('#hOut').hidden=!(S.meth.hSel||[]).includes('Outros')};
+$('#segM').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.meth.m=S.meth.m===b.dataset.v?'':b.dataset.v;save();renderSeg();renderPrev()};
+const togChip=(key,e)=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.c,a=(S.meth[key]||[]).slice(),i=a.indexOf(v);if(i<0)a.push(v);else a.splice(i,1);S.meth[key]=a;save();renderSeg();renderPrev()};
+$('#chT').onclick=e=>togChip('tSel',e);$('#chH').onclick=e=>togChip('hSel',e);
+const gridHtml=(defs,obj,out)=>[...defs.map(([k,l])=>({k,n:MLAB[k]||k,l,q:+obj[k]||0})),...out.map((o,i)=>({k:'o:'+i,n:o.n,l:'Outros',q:+o.q||0}))].map(m=>`<div class="mv ${m.q?'on':''}"><button data-mm="${esc(m.k)}" aria-label="Retirar">−</button><div><b>${esc(m.n)}</b><span>${m.q}</span><small>${esc(m.l)}</small></div><button data-mp="${esc(m.k)}" aria-label="Adicionar">+</button></div>`).join('');
+const renderMeios=()=>{$('#meiosGrid').innerHTML=gridHtml(MEIOS,S.meios,S.meiosOut);$('#refGrid').innerHTML=gridHtml(REFORCO,S.reforco,S.reforcoOut)};
+const stepGrid=(obj,out)=>e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.mp||b.dataset.mm,d=b.dataset.mp?1:-1;const O=S[obj],A=S[out];
+ if(k.startsWith('o:')){const o=A[+k.slice(2)];o.q=Math.max(0,(+o.q||0)+d);if(!o.q&&d<0)A.splice(+k.slice(2),1)}else O[k]=Math.max(0,(+O[k]||0)+d);
  save();renderMeios();renderPrev()};
-$('#outroAdd').onclick=()=>{const n=$('#outroN').value.trim().toUpperCase();if(!n)return;const ex=S.meiosOut.find(o=>o.n===n)||(MEIOS.find(m=>m[0]===n)&&null);if(MEIOS.some(m=>m[0]===n)){S.meios[n]=(+S.meios[n]||0)+1}else if(ex)ex.q++;else S.meiosOut.push({n,q:1});$('#outroN').value='';save();renderMeios()};
+$('#meiosGrid').onclick=stepGrid('meios','meiosOut');$('#refGrid').onclick=stepGrid('reforco','reforcoOut');
+const addOut=(inp,defs,obj,out)=>()=>{const n=$(inp).value.trim();if(!n)return;const def=defs.find(m=>m[0].toUpperCase()===n.toUpperCase());if(def){S[obj][def[0]]=(+S[obj][def[0]]||0)+1}else{const ex=S[out].find(o=>o.n.toUpperCase()===n.toUpperCase());if(ex)ex.q++;else S[out].push({n,q:1})}$(inp).value='';save();renderMeios();renderPrev()};
+$('#outroAdd').onclick=addOut('#outroN',MEIOS,'meios','meiosOut');$('#outroRAdd').onclick=addOut('#outroR',REFORCO,'reforco','reforcoOut');
+$('#rhNow').onclick=e=>{e.preventDefault();const d=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);S.meth.rh=d;$('#mRh').value=d;save();renderPrev()};
 const renderMethN=()=>{const c=S.counts,sc=srcCount(S),t=total();$('#methN').innerHTML=`<b style="font:400 30px Anton,Impact,sans-serif">${t}</b> vítimas &nbsp;${ORD.map(k=>`<span class="tag ${P[k].c}">${P[k].n} ${c[k]}</span>`).join('')}<br><span class="note">Triagem START ${sc.START||0} · TST ${sc.TST||0}${sc.manual?` · manual ${sc.manual}`:''}</span>`};
-const setCoord=(lat,lon,acc)=>{S.meth.lat=(+lat).toFixed(6);S.meth.lon=(+lon).toFixed(6);S.meth.acc=acc?Math.round(acc):'';save();renderCoord()};
+const dms=(v,pos,neg)=>{const a=Math.abs(+v),d=Math.floor(a),m=Math.floor((a-d)*60),sec=((a-d)*60-m)*60;return `${d}°${String(m).padStart(2,'0')}'${sec.toFixed(1).padStart(4,'0')}"${+v>=0?pos:neg}`};
+const setCoord=(lat,lon,acc)=>{S.meth.lat=(+lat).toFixed(6);S.meth.lon=(+lon).toFixed(6);S.meth.acc=acc?Math.round(acc):'';S.meth.siresp=dms(lat,'N','S')+' '+dms(lon,'E','W');$('#mSiresp').value=S.meth.siresp;save();renderCoord();renderPrev()};
 const renderCoord=()=>{const m=S.meth,has=m.lat!=null&&m.lat!=='';$('#coordTxt').textContent=has?`${m.lat}, ${m.lon}${m.acc?` (±${m.acc} m)`:''}`:'Sem coordenadas.';const a=$('#mapLink');a.hidden=!has;if(has)a.href=`https://www.google.com/maps?q=${m.lat},${m.lon}`};
-$('#gps').onclick=()=>{const msg=$('#gpsMsg');if(!navigator.geolocation){msg.textContent='Este navegador não dá a localização. Cole as coordenadas no campo acima.';return}
+const revGeo=async(lat,lon)=>{try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&accept-language=pt&lat=${lat}&lon=${lon}`);if(!r.ok)return;const j=await r.json();if(j&&j.display_name){const a=j.address||{},short=[a.road,a.house_number,a.suburb||a.village||a.town||a.city,a.municipality].filter(Boolean).join(', ')||j.display_name;S.meth.e=short;$('#mMorada').value=short;save();renderPrev();$('#gpsMsg').textContent+=' Morada preenchida automaticamente — confirme e acrescente pontos de referência.'}}catch(e){}};
+$('#gps').onclick=()=>{const msg=$('#gpsMsg');if(!navigator.geolocation){msg.textContent='Este navegador não dá a localização. Cole as coordenadas no campo abaixo.';return}
  msg.textContent='A obter localização…';
- try{navigator.geolocation.getCurrentPosition(p=>{setCoord(p.coords.latitude,p.coords.longitude,p.coords.accuracy);msg.textContent='Localização obtida às '+hhmm(Date.now())+'.'},()=>{msg.textContent='A localização automática não foi permitida nesta vista. Abra o Google Maps, toque no local, copie as coordenadas e cole-as no campo acima.'},{enableHighAccuracy:true,timeout:15000,maximumAge:0})}catch(e){msg.textContent='A localização automática não está disponível aqui. Cole as coordenadas no campo acima.'}};
+ try{navigator.geolocation.getCurrentPosition(p=>{setCoord(p.coords.latitude,p.coords.longitude,p.coords.accuracy);msg.textContent='Localização obtida às '+hhmm(Date.now())+'.';revGeo(p.coords.latitude,p.coords.longitude)},()=>{msg.textContent='A localização não foi permitida. Autorize a localização no navegador ou cole as coordenadas no campo abaixo.'},{enableHighAccuracy:true,timeout:15000,maximumAge:0})}catch(e){msg.textContent='A localização automática não está disponível aqui. Cole as coordenadas no campo abaixo.'}};
+$('#geoSearch').onclick=async()=>{const q=($('#mMorada').value||'').trim(),msg=$('#gpsMsg');if(!q){msg.textContent='Escreva primeiro a morada, via ou local a pesquisar.';return}
+ msg.textContent='A pesquisar…';
+ try{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=pt&accept-language=pt&q=${encodeURIComponent(q)}`);const j=await r.json();
+  if(j&&j[0]){setCoord(j[0].lat,j[0].lon);msg.textContent='Encontrado: '+j[0].display_name}else msg.textContent='Morada não encontrada. Tente com localidade (ex.: "Rua X, Santarém") ou use o GPS.'}
+ catch(e){msg.textContent='A pesquisa de morada não está disponível aqui. Use o GPS ou cole as coordenadas.'}};
 $('#coordIn').onchange=()=>{const v=$('#coordIn').value,m=v.match(/(-?\d{1,2}[.,]\d{3,})\s*[,;\s]\s*(-?\d{1,3}[.,]\d{3,})/);if(!m){$('#gpsMsg').textContent='Não reconheci coordenadas. Use o formato 39.2362, -8.6859.';return}
- setCoord(m[1].replace(',','.'),m[2].replace(',','.'));$('#coordIn').value='';$('#gpsMsg').textContent='Coordenadas registadas.'};
+ setCoord(m[1].replace(',','.'),m[2].replace(',','.'));$('#coordIn').value='';$('#gpsMsg').textContent='Coordenadas registadas.';revGeo(S.meth.lat,S.meth.lon)};
 const PH=[
  ['Chegada e reconhecimento',['Garantir segurança: cena, equipa e vítimas (EPI, sinalização, estabilização de veículos)','Assumir o comando e identificar-se como COS (colete/identificação)','Reconhecimento 360º do teatro de operações','Estimar número de vítimas e mecanismo de lesão','Declarar acidente multivítimas ao CDOS / CODU','Transmitir 1º ponto de situação (METHANE)']],
  ['Organização do teatro de operações',['Estabelecer Posto de Comando Operacional (PCO) em local seguro e visível','Definir zonas: intervenção (quente), apoio (morna) e concentração (fria)','Definir Zona de Concentração e Reserva (ZCR) e ponto de trânsito','Definir corredores de entrada e saída de ambulâncias','Ativar setores: Triagem, Tratamento (PMA) e Transporte','Nomear responsáveis de setor e registar nas funções','Solicitar reforços: INEM (VMER/SIV), forças de segurança, Proteção Civil']],
@@ -739,7 +790,7 @@ $('#liveOn').checked=S.ui.live;
 let DB=null,canWrite=true,lastSent='',writing=false,again=false,pushT=0;
 const DEV=(()=>{try{let d=localStorage.getItem('chaos-dev');if(!d){d=rid();localStorage.setItem('chaos-dev',d)}return d}catch(e){return rid()}})();
 const liveState=(t,ok)=>{$('#liveState').textContent=t;$('#liveChip').hidden=!ok};
-const payload=()=>JSON.stringify({incId:S.incId,inc:S.inc,roles:S.roles,meth:S.meth,checks:S.checks,counts:S.counts,meios:S.meios,meiosOut:S.meiosOut,log:S.log.slice(0,300),evac:S.evac,posit:S.posit,start:S.start});
+const payload=()=>JSON.stringify({incId:S.incId,inc:S.inc,roles:S.roles,meth:S.meth,checks:S.checks,counts:S.counts,meios:S.meios,meiosOut:S.meiosOut,reforco:S.reforco,reforcoOut:S.reforcoOut,log:S.log.slice(0,300),evac:S.evac,posit:S.posit,start:S.start});
 const sendNow=async()=>{
  if(!DB||!canWrite||!S.ui.live||MON()||FIELD||!synced)return;
  const p=payload();if(p===lastSent)return;
@@ -862,10 +913,10 @@ const cleanOld=async old=>{if(!DB||FIELD||!old)return;try{const r=await DB.colle
 /* ---------- sincronização entre aparelhos do Posto de Comando ---------- */
 let synced=false,pendingRemote=null,lastCh=0;
 const hsh=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h};
-const isEmpty=()=>total()===0&&!S.log.length&&!S.evac.length&&!Object.keys(S.checks||{}).length&&!Object.values(S.inc||{}).some(Boolean)&&!Object.values(S.meth||{}).some(v=>v!==''&&v!=null)&&!Object.values(S.roles||{}).some(Boolean);
+const isEmpty=()=>total()===0&&!S.log.length&&!S.evac.length&&!Object.keys(S.checks||{}).length&&!Object.values(S.inc||{}).some(Boolean)&&!Object.values(S.meth||{}).some(v=>v!==''&&v!=null&&!(Array.isArray(v)&&!v.length))&&!Object.values(S.roles||{}).some(Boolean);
 const markChange=()=>{if(FIELD||MON()||!synced)return;const h=hsh(payload());if(h!==S.ui.lh){S.ui.lh=h;S.ui.lc=Date.now()}};
-const applyLive=(d,ch)=>{const oldInc=S.incId;['inc','roles','meth','checks','counts','meios','meiosOut','log','evac','posit'].forEach(k=>{if(d[k]!==undefined)S[k]=JSON.parse(JSON.stringify(d[k]))});
- if(d.start)S.start=d.start;if(d.incId)S.incId=d.incId;S.counts=Object.assign({p0:0,p1:0,p2:0,p3:0},S.counts);S.meios=S.meios||{};S.meiosOut=S.meiosOut||[];S.inc=S.inc||{};S.meth=S.meth||{};S.roles=S.roles||{};S.checks=S.checks||{};S.posit=S.posit||{};S.log=S.log||[];S.evac=S.evac||[];
+const applyLive=(d,ch)=>{const oldInc=S.incId;['inc','roles','meth','checks','counts','meios','meiosOut','reforco','reforcoOut','log','evac','posit'].forEach(k=>{if(d[k]!==undefined)S[k]=JSON.parse(JSON.stringify(d[k]))});
+ if(d.start)S.start=d.start;if(d.incId)S.incId=d.incId;S.counts=Object.assign({p0:0,p1:0,p2:0,p3:0},S.counts);S.meios=S.meios||{};S.meiosOut=S.meiosOut||[];S.reforco=S.reforco||{};S.reforcoOut=S.reforcoOut||[];S.inc=S.inc||{};S.meth=S.meth||{};S.roles=S.roles||{};S.checks=S.checks||{};S.posit=S.posit||{};S.log=S.log||[];S.evac=S.evac||[];
  S.ui.lh=hsh(payload());S.ui.lc=ch||Date.now();lastSent=payload();lastCh=S.ui.lc;
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}bind();renderAll();if(oldInc!==S.incId)subTri()};
 const editing=()=>{const a=document.activeElement;return a&&a.closest&&a.closest('main')&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)};
