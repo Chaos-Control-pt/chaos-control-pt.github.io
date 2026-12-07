@@ -223,6 +223,15 @@ body.field #t0{display:none}body.field #t0:empty{display:none}
 .chips button[aria-pressed=true]::before{content:'✓ ';color:#ff8f8f}
 .seg4 button:focus-visible,.chips button:focus-visible{outline:2px solid var(--yel)}
 h4.sub{font:600 14px Oswald,'Arial Narrow',sans-serif;color:var(--mute);margin:14px 0 4px;letter-spacing:.5px}
+.hosp{background:#0f0f11;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:12px}
+.hlist{display:grid;gap:6px;max-height:300px;overflow:auto}
+.hlist button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;border:1px solid #3a3a40;border-radius:9px;padding:8px 10px;background:#151517;min-height:48px}
+.hlist button b{font:600 15px Oswald,'Arial Narrow',sans-serif}.hlist button small{grid-column:1;color:var(--mute);font-size:12px}
+.hlist button .km{grid-row:1/span 2;grid-column:2;font:400 20px Anton,Impact,sans-serif;text-align:right}
+.hlist button .km small{display:block;font:600 11px Oswald,'Arial Narrow',sans-serif;color:var(--mute)}
+.hlist button.on{border-color:var(--red);background:#2a0d0d}
+.hlist button:focus-visible{outline:2px solid var(--yel)}
+.ug{display:inline-block;font:600 11px Oswald,'Arial Narrow',sans-serif;background:var(--p1);color:#fff;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:middle}
 .gate{position:fixed;inset:0;z-index:60;background:radial-gradient(circle at 50% 30%,#2a0606,#000 70%);display:grid;place-items:center;padding:20px}
 .gbox{width:min(100%,380px);text-align:center}.gbox h2{font-size:40px;margin:10px 0}.gbox p{color:#ccc}
 .codebig{font:400 clamp(40px,12vw,64px)/1 Anton,Impact,sans-serif;letter-spacing:6px;text-align:center;background:#000;border:2px solid var(--red);border-radius:12px;padding:12px 6px;margin:6px 0 10px}
@@ -394,6 +403,12 @@ h4.sub{font:600 14px Oswald,'Arial Narrow',sans-serif;color:var(--mute);margin:1
       <label>Prioridade<select id="evP" data-f="ui.evP"><option value="p1">P1</option><option value="p2">P2</option><option value="p3">P3</option></select></label>
       <label>Meio<input id="evM" data-f="ui.evM" placeholder="Ex.: ABSC 04-12"></label>
       <label>Destino<input id="evD" data-f="ui.evD" placeholder="Ex.: Hospital de Santarém"></label>
+    </div>
+    <div class="hosp">
+      <div class="row" style="align-items:center;justify-content:space-between"><b style="font:600 15px Oswald,'Arial Narrow',sans-serif">Hospitais perto da ocorrência</b><button class="btn ghost" id="hospBtn" style="min-height:40px;padding:6px 12px">↻ Procurar</button></div>
+      <p class="note" id="hospMsg" style="margin:4px 0 6px">Toque em "Procurar" depois de definir a localização no METHANE (GPS ou Pesquisar).</p>
+      <div class="hlist" id="hospList"></div>
+      <p class="note" style="margin:6px 0 0">Distâncias em linha reta. Confirme sempre o hospital de destino com o CODU.</p>
     </div>
     <div class="row" style="margin:12px 0"><button class="btn red" id="evAdd">Adicionar evacuação</button></div>
     <div style="overflow-x:auto"><table class="ev"><thead><tr><th>Hora</th><th>ID</th><th>Prior.</th><th>Meio</th><th>Destino</th><th></th></tr></thead><tbody id="evT"></tbody></table></div>
@@ -697,8 +712,31 @@ $('#flow').innerHTML=[
 ].map((r,i,a)=>`<div class="fl" data-k="${r[0]}"><div class="bx">${r[1]}${r[2]?`<small>${r[2]}</small>`:''}</div>${r[3]}<div class="out">${r[4]}</div></div>${i<a.length-1?'<div class="down">▼ NÃO</div>':''}`).join('');
 
 /* ---------- EVAC ---------- */
+
+/* ---------- hospitais perto da ocorrência (OpenStreetMap / Overpass) ---------- */
+const OVP=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
+const kmBetween=(a,b,c,d)=>{const R=6371,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b),h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+const renderHosp=()=>{const L=S.ui.hosp||[],cur=($('#evD').value||'').trim();
+ $('#hospList').innerHTML=L.map((h,i)=>`<button data-h="${i}" class="${cur===h.n?'on':''}"><b>${esc(h.n)}${h.u?'<span class="ug">URGÊNCIA</span>':''}</b><small>${esc(h.c||'')}</small><span class="km">${h.km<10?h.km.toFixed(1):Math.round(h.km)}<small>km</small></span></button>`).join('')};
+$('#hospList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const h=(S.ui.hosp||[])[+b.dataset.h];if(!h)return;$('#evD').value=h.n;S.ui.evD=h.n;save();renderHosp();toast('Destino: '+h.n)};
+$('#evD').addEventListener('input',renderHosp);
+const findHosp=async()=>{const m=S.meth||{},msg=$('#hospMsg');
+ if(m.lat==null||m.lat===''){msg.textContent='Ainda não há localização. No separador Comando → METHANE, use o GPS ou "Pesquisar" a morada.';return}
+ const lat=+m.lat,lon=+m.lon;msg.textContent='A procurar hospitais num raio de 60 km…';
+ const q=`[out:json][timeout:25];(nwr["amenity"="hospital"](around:60000,${lat},${lon});nwr["healthcare"="hospital"](around:60000,${lat},${lon}););out center tags;`;
+ let data=null;for(const u of OVP){try{const r=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}});if(r.ok){data=await r.json();break}}catch(e){}}
+ if(!data){msg.textContent='Não foi possível obter a lista agora (sem rede ou serviço indisponível). Escreva o destino à mão.';return}
+ const seen=new Set(),L=[];
+ (data.elements||[]).forEach(el=>{const t=el.tags||{},n=(t.name||t['official_name']||'').trim();if(!n)return;const la=el.lat??(el.center&&el.center.lat),lo=el.lon??(el.center&&el.center.lon);if(la==null)return;
+  const key=n.toLowerCase();if(seen.has(key))return;seen.add(key);
+  L.push({n,km:kmBetween(lat,lon,+la,+lo),u:t.emergency==='yes',c:[t['addr:city']||t['addr:town']||t['addr:place']||'',t.operator||''].filter(Boolean).join(' · ')})});
+ L.sort((a,b)=>(b.u-a.u)||(a.km-b.km));
+ const top=[...L.filter(h=>h.u),...L.filter(h=>!h.u)].slice(0,15).sort((a,b)=>(b.u-a.u)||(a.km-b.km));
+ S.ui.hosp=top;S.ui.hospAt=Date.now();S.ui.hospFor=lat+','+lon;save();renderHosp();
+ msg.textContent=top.length?`${top.length} hospitais até 60 km — com urgência primeiro, depois por distância. Toque para escolher o destino.`:'Não foram encontrados hospitais num raio de 60 km.'};
+$('#hospBtn').onclick=findHosp;
 $('#evAdd').onclick=()=>{const e={t:Date.now(),id:$('#evId').value.trim(),p:$('#evP').value,m:$('#evM').value.trim(),d:$('#evD').value.trim()};if(!e.id&&!e.m&&!e.d){toast('Preencha pelo menos ID, meio ou destino');return}S.evac.push(e);S.ui.evId='';S.ui.evM='';save();['#evId','#evM'].forEach(s=>$(s).value='');renderEv();renderCnt();toast('Evacuação registada')};
-const renderEv=()=>{$('#evT').innerHTML=S.evac.map((e,i)=>`<tr><td>${hhmm(e.t)}</td><td>${esc(e.id)}</td><td><span class="tag ${P[e.p].c}" style="font-size:15px;padding:1px 7px">${P[e.p].n}</span></td><td>${esc(e.m)}</td><td>${esc(e.d)}</td><td><button class="x" data-del="${i}" aria-label="Apagar">✕</button></td></tr>`).join('')||'<tr><td colspan="6" class="note">Sem evacuações registadas.</td></tr>'};
+const renderEv=()=>{try{renderHosp()}catch(e){}$('#evT').innerHTML=S.evac.map((e,i)=>`<tr><td>${hhmm(e.t)}</td><td>${esc(e.id)}</td><td><span class="tag ${P[e.p].c}" style="font-size:15px;padding:1px 7px">${P[e.p].n}</span></td><td>${esc(e.m)}</td><td>${esc(e.d)}</td><td><button class="x" data-del="${i}" aria-label="Apagar">✕</button></td></tr>`).join('')||'<tr><td colspan="6" class="note">Sem evacuações registadas.</td></tr>'};
 $('#evT').addEventListener('click',e=>{const d=e.target.dataset.del;if(d==null)return;S.evac.splice(+d,1);save();renderEv();renderCnt()});
 
 /* ---------- SIGNATURE ---------- */
@@ -937,7 +975,7 @@ const watchSync=()=>{if(!DB)return;const ref=DB.doc('live/incidente');let first=
  ref.get().then(ap).catch(()=>{});ref.onSnapshot(ap,()=>{});
  setInterval(async()=>{if(document.hidden||first||pollSkip())return;try{ap(await ref.get())}catch(e){}},4000)};
 /* ---------- TABS / INIT ---------- */
-const show=id=>{if(FIELD&&id!=='start'&&id!=='tst')id='start';const prev=S.ui.tab;if(prev&&prev!==id)S.ui.scroll[prev]=scrollY;S.ui.tab=id;save();$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));$$('main>section').forEach(s=>s.hidden=s.id!==id);if(id==='rep')requestAnimationFrame(sizeSig);requestAnimationFrame(()=>window.scrollTo({top:S.ui.scroll[id]||0}))};
+const show=id=>{if(FIELD&&id!=='start'&&id!=='tst')id='start';const prev=S.ui.tab;if(prev&&prev!==id)S.ui.scroll[prev]=scrollY;S.ui.tab=id;save();$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));$$('main>section').forEach(s=>s.hidden=s.id!==id);if(id==='rep'){requestAnimationFrame(sizeSig);const m=S.meth||{};if(m.lat!=null&&m.lat!==''&&S.ui.hospFor!==(+m.lat)+','+(+m.lon))setTimeout(findHosp,300)}requestAnimationFrame(()=>window.scrollTo({top:S.ui.scroll[id]||0}))};
 $$('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
 const renderAll=()=>{renderSeg();W=S.ui.stw||(S.ui.stw={age:'a',col:0,cur:'walk',trail:[],res:null,etq:''});renderMini();renderStw();renderMeios();renderCoord();renderPhases();renderCnt();renderEv();renderPed();renderTst();renderPrev();$('#t0').textContent=hhmm(S.start)};
 bind();renderAll();
