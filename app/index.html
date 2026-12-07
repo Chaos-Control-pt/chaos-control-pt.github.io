@@ -232,6 +232,14 @@ h4.sub{font:600 14px Oswald,'Arial Narrow',sans-serif;color:var(--mute);margin:1
 .hlist button.on{border-color:var(--red);background:#2a0d0d}
 .hlist button:focus-visible{outline:2px solid var(--yel)}
 .ug{display:inline-block;font:600 11px Oswald,'Arial Narrow',sans-serif;background:var(--p1);color:#fff;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+.est{display:grid;grid-template-columns:1.4fr repeat(4,minmax(0,1fr));gap:6px;align-items:end}
+@media(max-width:520px){.est{grid-template-columns:repeat(4,minmax(0,1fr))}.est .etot{grid-column:1/-1}}
+.est label{font:600 13px Oswald,'Arial Narrow',sans-serif;text-align:center}.est .etot{text-align:left}
+.est input{text-align:center;font:400 22px Anton,Impact,sans-serif;padding:6px}
+.est .e1 input{border-color:var(--p1)}.est .e2 input{border-color:var(--p2)}.est .e3 input{border-color:var(--p3)}.est .e0 input{border-color:#777}
+.cmp{margin-top:10px}.cmp table{width:100%;border-collapse:collapse;font-size:15px}
+.cmp th,.cmp td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:center}.cmp th{font:600 12px Oswald,'Arial Narrow',sans-serif;color:var(--mute)}
+.cmp td:first-child,.cmp th:first-child{text-align:left}.cmp .dp{color:#ff8f8f}.cmp .dn{color:#7ee08f}
 .gate{position:fixed;inset:0;z-index:60;background:radial-gradient(circle at 50% 30%,#2a0606,#000 70%);display:grid;place-items:center;padding:20px}
 .gbox{width:min(100%,380px);text-align:center}.gbox h2{font-size:40px;margin:10px 0}.gbox p{color:#ccc}
 .codebig{font:400 clamp(40px,12vw,64px)/1 Anton,Impact,sans-serif;letter-spacing:6px;text-align:center;background:#000;border:2px solid var(--red);border-radius:12px;padding:12px 6px;margin:6px 0 10px}
@@ -306,7 +314,18 @@ h4.sub{font:600 14px Oswald,'Arial Narrow',sans-serif;color:var(--mute);margin:1
         <div class="chips" id="chH"></div><input data-f="meth.hOut" id="hOut" placeholder="Outros — especifique" hidden></div>
       <div class="mt"><span class="ml"><b>A</b> · Access &amp; egress <span class="note">(Acessos e rotas)</span></span><span class="note">Circulação tática</span>
         <div class="grid" style="margin-top:6px"><label>Rota de entrada<input data-f="meth.aIn"></label><label>Rota de saída<input data-f="meth.aOut"></label><label>Ponto de trânsito (PT)<input data-f="meth.aPT"></label><label>Obstáculos<input data-f="meth.aObs"></label></div></div>
-      <div class="mt"><span class="ml"><b>N</b> · Number &amp; severity <span class="note">(automático: triagem START / TST)</span></span><div class="nbox" id="methN"></div></div>
+      <div class="mt"><span class="ml"><b>N</b> · Number &amp; severity <span class="note">(Número e gravidade)</span></span>
+        <h4 class="sub" style="margin-top:6px">NÚMERO ESTIMADO (avaliação inicial do Comando)</h4>
+        <div class="est">
+          <label class="etot">Total estimado<input type="number" inputmode="numeric" min="0" data-f="meth.estT" placeholder="0"></label>
+          <label class="e1">P1<input type="number" inputmode="numeric" min="0" data-f="meth.est1" placeholder="—"></label>
+          <label class="e2">P2<input type="number" inputmode="numeric" min="0" data-f="meth.est2" placeholder="—"></label>
+          <label class="e3">P3<input type="number" inputmode="numeric" min="0" data-f="meth.est3" placeholder="—"></label>
+          <label class="e0">P0<input type="number" inputmode="numeric" min="0" data-f="meth.est0" placeholder="—"></label>
+        </div>
+        <h4 class="sub">NÚMERO EFETIVO (automático: triagem START / TST)</h4>
+        <div class="nbox" id="methN"></div>
+        <div class="cmp" id="methCmp"></div></div>
       <div class="mt"><span class="ml"><b>E</b> · Emergency services <span class="note">(Serviços)</span></span><span class="note">Meios no local e reforço necessário</span>
         <h4 class="sub">MEIOS NO LOCAL</h4>
         <div class="mgr" id="meiosGrid"></div>
@@ -544,7 +563,7 @@ const methVal=(k,d)=>{const me=d.meth||{},c=Object.assign({p0:0,p1:0,p2:0,p3:0},
  if(k==='t')return selTxt(me.tSel,me.tOut,me.t);
  if(k==='h')return selTxt(me.hSel,me.hOut,me.h);
  if(k==='a'){const p=[['Entrada',me.aIn],['Saída',me.aOut],['PT',me.aPT],['Obstáculos',me.aObs]].filter(x=>x[1]).map(x=>x[0]+': '+x[1]);return p.join(' · ')||me.a||'-'}
- if(k==='n'){const t=ORD.reduce((a,x)=>a+(+c[x]||0),0),sc=srcCount(d);return `${t} vítimas — P1 ${c.p1}, P2 ${c.p2}, P3 ${c.p3}, P0 ${c.p0}`+(t?` (START ${sc.START||0}, TST ${sc.TST||0}${sc.manual?`, manual ${sc.manual}`:''})`:'')}
+ if(k==='n'){const t=ORD.reduce((a,x)=>a+(+c[x]||0),0),sc=srcCount(d);const cm=cmpTxt(d),src=t?` (START ${sc.START||0}, TST ${sc.TST||0}${sc.manual?`, manual ${sc.manual}`:''})`:'';if(cm)return cm+src;return `${t} vítimas — P1 ${c.p1}, P2 ${c.p2}, P3 ${c.p3}, P0 ${c.p0}`+(t?` (START ${sc.START||0}, TST ${sc.TST||0}${sc.manual?`, manual ${sc.manual}`:''})`:'')}
  if(k==='e2'){const l=meiosList(d).map(([n,q])=>`${q} ${n}`).join(', '),r=listOf(REFORCO,d.reforco,d.reforcoOut).map(([n,q])=>`${q} ${n}`).join(', ');return `No local: ${l||'-'} | Reforço: ${r||(me.nec||'-')}`}
  if(k==='reg')return [me.rh?dt(me.rh):'',me.em?'Emissor '+me.em:'',me.rc?'Receptor '+me.rc:''].filter(Boolean).join(' · ')||'-';
  if(k==='ct')return [me.codu?'CODU '+me.codu:'',me.pc?'PC '+me.pc:'',me.canal?'Canal '+me.canal:'',ro.cos?'COS '+ro.cos:''].filter(Boolean).join(' · ')||'-';
@@ -565,7 +584,20 @@ $('#meiosGrid').onclick=stepGrid('meios','meiosOut');$('#refGrid').onclick=stepG
 const addOut=(inp,defs,obj,out)=>()=>{const n=$(inp).value.trim();if(!n)return;const def=defs.find(m=>m[0].toUpperCase()===n.toUpperCase());if(def){S[obj][def[0]]=(+S[obj][def[0]]||0)+1}else{const ex=S[out].find(o=>o.n.toUpperCase()===n.toUpperCase());if(ex)ex.q++;else S[out].push({n,q:1})}$(inp).value='';save();renderMeios();renderPrev()};
 $('#outroAdd').onclick=addOut('#outroN',MEIOS,'meios','meiosOut');$('#outroRAdd').onclick=addOut('#outroR',REFORCO,'reforco','reforcoOut');
 $('#rhNow').onclick=e=>{e.preventDefault();const d=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);S.meth.rh=d;$('#mRh').value=d;save();renderPrev()};
-const renderMethN=()=>{const c=S.counts,sc=srcCount(S),t=total();$('#methN').innerHTML=`<b style="font:400 30px Anton,Impact,sans-serif">${t}</b> vítimas &nbsp;${ORD.map(k=>`<span class="tag ${P[k].c}">${P[k].n} ${c[k]}</span>`).join('')}<br><span class="note">Triagem START ${sc.START||0} · TST ${sc.TST||0}${sc.manual?` · manual ${sc.manual}`:''}</span>`};
+
+/* estimado vs efetivo */
+const estOf=d=>{const me=d.meth||{},n=v=>v===''||v==null||isNaN(+v)?null:Math.max(0,Math.round(+v));
+ const o={p1:n(me.est1),p2:n(me.est2),p3:n(me.est3),p0:n(me.est0)},sum=ORD.reduce((a,k)=>a+(o[k]||0),0),anyP=ORD.some(k=>o[k]!=null);
+ o.t=n(me.estT)!=null?n(me.estT):(anyP?sum:null);o.anyP=anyP;return o};
+const dif=(e,r)=>e==null?'—':(r-e===0?'=':(r-e>0?'+':'')+(r-e));
+const cmpTxt=d=>{const e=estOf(d);if(e.t==null)return '';const c=Object.assign({p0:0,p1:0,p2:0,p3:0},d.counts||{}),t=ORD.reduce((a,k)=>a+(+c[k]||0),0);
+ return `Estimado ${e.t}${e.anyP?` (${ORD.map(k=>`${P[k].n} ${e[k]??'—'}`).join(', ')})`:''} · Efetivo ${t} (${ORD.map(k=>`${P[k].n} ${c[k]}`).join(', ')}) · Diferença ${dif(e.t,t)}`};
+const renderCmp=()=>{const el=$('#methCmp');if(!el)return;const e=estOf(S),c=S.counts,t=total();
+ if(e.t==null){el.innerHTML='<p class="note" style="margin:4px 0 0">Preencha o número estimado para comparar com o número efetivo no fim.</p>';return}
+ const row=(lab,ev,rv)=>{const df=ev==null?'—':rv-ev;return `<tr><td>${lab}</td><td>${ev??'—'}</td><td>${rv}</td><td class="${typeof df==='number'&&df>0?'dp':typeof df==='number'&&df<0?'dn':''}">${typeof df==='number'?(df>0?'+':'')+df:df}</td></tr>`};
+ el.innerHTML=`<table><thead><tr><th></th><th>ESTIMADO</th><th>EFETIVO</th><th>DIFERENÇA</th></tr></thead><tbody>${row('<b>Total</b>',e.t,t)}${ORD.map(k=>row(`<span class="tag ${P[k].c}" style="font-size:13px;padding:0 6px">${P[k].n}</span>`,e[k],c[k])).join('')}</tbody></table>`};
+document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('[data-f^="meth.est"]'))renderCmp()});
+const renderMethN=()=>{const c=S.counts,sc=srcCount(S),t=total();$('#methN').innerHTML=`<b style="font:400 30px Anton,Impact,sans-serif">${t}</b> vítimas &nbsp;${ORD.map(k=>`<span class="tag ${P[k].c}">${P[k].n} ${c[k]}</span>`).join('')}<br><span class="note">Triagem START ${sc.START||0} · TST ${sc.TST||0}${sc.manual?` · manual ${sc.manual}`:''}</span>`;renderCmp()};
 const dms=(v,pos,neg)=>{const a=Math.abs(+v),d=Math.floor(a),m=Math.floor((a-d)*60),sec=((a-d)*60-m)*60;return `${d}°${String(m).padStart(2,'0')}'${sec.toFixed(1).padStart(4,'0')}"${+v>=0?pos:neg}`};
 const setCoord=(lat,lon,acc)=>{S.meth.lat=(+lat).toFixed(6);S.meth.lon=(+lon).toFixed(6);S.meth.acc=acc?Math.round(acc):'';S.meth.siresp=dms(lat,'N','S')+' '+dms(lon,'E','W');$('#mSiresp').value=S.meth.siresp;save();renderCoord();renderPrev()};
 const renderCoord=()=>{const m=S.meth,has=m.lat!=null&&m.lat!=='';$('#coordTxt').textContent=has?`${m.lat}, ${m.lon}${m.acc?` (±${m.acc} m)`:''}`:'Sem coordenadas.';const a=$('#mapLink');a.hidden=!has;if(has)a.href=`https://www.google.com/maps?q=${m.lat},${m.lon}`};
@@ -751,7 +783,7 @@ $('#sigClr').onclick=()=>{S.sig='';save();cx.clearRect(0,0,cv.width,cv.height)};
 
 /* ---------- REPORT ---------- */
 const positText=()=>{const c=S.counts,ev=k=>S.evac.filter(x=>x.p===k).length,po=S.posit;
- return `POSIT — CHAOS CONTROL\nData/hora: ${po.hora?dt(po.hora):dt(Date.now())}\nOcorrência: ${S.inc.tipo||'-'}\nLocal: ${S.inc.local||'-'}\nNº ocorrência: ${S.inc.num||'-'}\nCOS: ${S.roles.cos||'-'}\nSituação: ${po.estado||'Em curso'}\n\n${po.sit||''}\n\nVÍTIMAS — TOTAL ${total()}\n  P1 Vermelho: ${c.p1}\n  P2 Amarelo:  ${c.p2}\n  P3 Verde:    ${c.p3}\n  P0 Preto:    ${c.p0}\nEvacuadas: ${S.evac.length} (P1 ${ev('p1')}, P2 ${ev('p2')}, P3 ${ev('p3')})\nPor evacuar: ${Math.max(0,c.p1+c.p2+c.p3-S.evac.length)}\n\nMeios Bombeiros: ${po.mb||'-'}\nMeios INEM: ${po.mi||'-'}\nOutros: ${po.mo||'-'}\nNecessidades: ${po.nec||'-'}\nObservações: ${po.obs||'-'}`};
+ return `POSIT — CHAOS CONTROL\nData/hora: ${po.hora?dt(po.hora):dt(Date.now())}\nOcorrência: ${S.inc.tipo||'-'}\nLocal: ${S.inc.local||'-'}\nNº ocorrência: ${S.inc.num||'-'}\nCOS: ${S.roles.cos||'-'}\nSituação: ${po.estado||'Em curso'}\n\n${po.sit||''}\n\nVÍTIMAS — TOTAL ${total()}${estOf(S).t!=null?` (estimado ${estOf(S).t}, diferença ${dif(estOf(S).t,total())})`:''}\n  P1 Vermelho: ${c.p1}\n  P2 Amarelo:  ${c.p2}\n  P3 Verde:    ${c.p3}\n  P0 Preto:    ${c.p0}\nEvacuadas: ${S.evac.length} (P1 ${ev('p1')}, P2 ${ev('p2')}, P3 ${ev('p3')})\nPor evacuar: ${Math.max(0,c.p1+c.p2+c.p3-S.evac.length)}\n\nMeios Bombeiros: ${po.mb||'-'}\nMeios INEM: ${po.mi||'-'}\nOutros: ${po.mo||'-'}\nNecessidades: ${po.nec||'-'}\nObservações: ${po.obs||'-'}`};
 const renderPrev=()=>{$('#prev').textContent=positText()};
 const copy=t=>{if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('Copiado'),()=>toast('Não foi possível copiar'));else toast('Não foi possível copiar')};
 $('#cpPosit').onclick=()=>copy(positText());
@@ -782,6 +814,7 @@ const buildPdf=()=>{
  head('Contagem de vítimas');
  const bw=(W-2*M-9)/4;ORD.forEach((k,i)=>{const x=M+i*(bw+3);doc.setFillColor(...P[k].col);doc.roundedRect(x,y,bw,24,2,2,'F');doc.setTextColor(k==='p2'?20:255);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(P[k].n,x+4,y+7);doc.setFontSize(22);doc.text(String(S.counts[k]),x+bw-4,y+19,{align:'right'});doc.setFontSize(7);doc.setFont('helvetica','normal');doc.text(pdfSafe(P[k].l.split(' · ')[0]),x+4,y+20)});
  y+=30;doc.setTextColor(15);doc.setFont('helvetica','bold');doc.setFontSize(11);
+ {const e=estOf(S);if(e.t!=null){doc.text(pdfSafe(`ESTIMADO: ${e.t}${e.anyP?' ('+ORD.map(k=>P[k].n+' '+(e[k]??'-')).join(' · ')+')':''}    EFETIVO: ${total()}    DIFERENÇA: ${dif(e.t,total())}`),M,y);y+=6}}
  const ev=k=>S.evac.filter(x=>x.p===k).length;
  doc.text(`TOTAL: ${total()}    Evacuadas: ${S.evac.length} (P1 ${ev('p1')} · P2 ${ev('p2')} · P3 ${ev('p3')})    Por evacuar: ${Math.max(0,S.counts.p1+S.counts.p2+S.counts.p3-S.evac.length)}`,M,y);y+=8;
  head('Ponto de situação');
@@ -851,7 +884,7 @@ const renderMon=d=>{
  const evN=k=>ev.filter(x=>x.p===k).length;
  $('#htot').textContent=tot;$('#t0').textContent=d.start?hhmm(d.start):'--:--';$('#liveChip').hidden=false;
  $('#mTitle').textContent=(inc.tipo||'Incidente multivítimas')+(inc.local?' · '+inc.local:'');
- const cards=`<div class="mcnt"><div class="tc"><div class="note">TOTAL</div><div style="font:400 clamp(56px,7vw,110px)/1 Anton,Impact,sans-serif">${tot}</div><div class="note">Evacuadas ${ev.length} · Por evacuar ${Math.max(0,(+c.p1||0)+(+c.p2||0)+(+c.p3||0)-ev.length)}</div></div>${ORD.map(k=>`<div class="cc ${P[k].c}"><h3>${P[k].n}</h3><div class="lab">${P[k].l}</div><div class="num">${+c[k]||0}</div>${k==='p0'?'':`<div class="ev">Evacuadas: ${evN(k)}</div>`}</div>`).join('')}</div>`;
+ const cards=`<div class="mcnt"><div class="tc"><div class="note">TOTAL</div><div style="font:400 clamp(56px,7vw,110px)/1 Anton,Impact,sans-serif">${tot}</div>${estOf(d).t!=null?`<div class="note" style="color:#fff">Estimado ${estOf(d).t} · diferença ${dif(estOf(d).t,tot)}</div>`:''}<div class="note">Evacuadas ${ev.length} · Por evacuar ${Math.max(0,(+c.p1||0)+(+c.p2||0)+(+c.p3||0)-ev.length)}</div></div>${ORD.map(k=>`<div class="cc ${P[k].c}"><h3>${P[k].n}</h3><div class="lab">${P[k].l}</div><div class="num">${+c[k]||0}</div>${k==='p0'?'':`<div class="ev">Evacuadas: ${evN(k)}</div>`}</div>`).join('')}</div>`;
  const bar=tot?`<div class="bar" style="margin-bottom:14px">${ORD.map(k=>`<i style="width:${(+c[k]||0)/tot*100}%;background:${k==='p0'?'#555':`rgb(${P[k].col})`}"></i>`).join('')}</div>`:'';
  const info=`<div class="card"><h3>Ocorrência</h3><dl class="kv"><dt>COS</dt><dd>${esc(ro.cos||'-')}</dd><dt>Situação</dt><dd>${esc(po.estado||'Em curso')}</dd><dt>Início</dt><dd>${d.start?esc(dt(d.start)):'-'}</dd><dt>Nº ocorrência</dt><dd>${esc(inc.num||'-')}</dd><dt>Corpo Bombeiros</dt><dd>${esc(inc.cb||'-')}</dd></dl></div>`;
  const roles=`<div class="card"><h3>Funções</h3><dl class="kv">${ROLES.slice(1).map(([k,l])=>`<dt>${esc(l.replace('Responsável ',''))}</dt><dd>${esc(ro[k]||'-')}</dd>`).join('')}</dl></div>`;
