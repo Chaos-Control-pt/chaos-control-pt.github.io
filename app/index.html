@@ -281,6 +281,12 @@ body.coordmode .live,body.coordmode #codeChip{display:none}
 .lsum span{border-radius:8px;text-align:center;font:400 26px/1 Anton,Impact,sans-serif;padding:8px 2px 6px}.lsum small{display:block;font:600 11px Oswald,'Arial Narrow',sans-serif;margin-top:3px}
 .alchip{background:var(--red)!important;border-color:var(--red)!important;color:#fff;cursor:pointer}
 
+.codepill{margin-left:auto;font:400 26px Anton,Impact,sans-serif;letter-spacing:4px;background:#000;border:2px solid var(--red);border-radius:8px;padding:2px 12px}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.lk{background:#0f0f11;border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.lk b{font:600 17px Oswald,'Arial Narrow',sans-serif}.lk .linkbox{margin:0;font-size:12px}
+.qr{background:#fff;border-radius:8px;padding:8px;align-self:center;line-height:0}.qr:empty{display:none}.qr img,.qr svg{width:150px;height:150px;display:block}
+
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -552,9 +558,23 @@ body.coordmode .live,body.coordmode #codeChip{display:none}
   <div id="cMain" hidden>
     <div class="chead">
       <div><div class="kick">PAINEL DE COORDENAÇÃO DO CENÁRIO</div><h2 id="cTitle">Sem incidente ligado</h2></div>
-      <div class="row" style="align-items:end"><label style="flex:0 1 170px">Código do incidente<input id="cCode" maxlength="12" placeholder="Ex.: K7P4Q2" style="text-transform:uppercase;font:400 22px Anton,Impact,sans-serif;letter-spacing:3px"></label><button class="btn" id="cLink">Ligar</button></div>
+      <div class="row" style="align-items:end"><button class="btn red big" id="cNew" style="flex:0 1 auto">＋ Criar exercício novo</button></div>
     </div>
-    <p class="note" id="cInfo" style="margin:-4px 0 14px">Ligue o painel ao código do incidente que o Posto de Comando está a usar.</p>
+    <p class="note" id="cInfo" style="margin:-4px 0 14px">Comece por criar o exercício: a coordenação gera o código e os links para o Posto de Comando, o Terreno e o Painel ao vivo.</p>
+    <div class="card ccard" id="cLinks" hidden>
+      <h3>Links do exercício <span class="codepill" id="cCodeBig"></span></h3>
+      <div class="lgrid">
+        <div class="lk"><b>Posto de Comando</b><span class="note">Para o COS / chefe de equipa</span><div class="qr" id="qrCmd"></div><div class="linkbox" id="lCmd"></div><button class="btn" data-cp="lCmd">Copiar</button></div>
+        <div class="lk"><b>Terreno (START / TST)</b><span class="note">Para todos os operacionais</span><div class="qr" id="qrFld"></div><div class="linkbox" id="lFld"></div><button class="btn" data-cp="lFld">Copiar</button></div>
+        <div class="lk"><b>Painel ao vivo</b><span class="note">Para o ecrã / observadores</span><div class="qr" id="qrPan"></div><div class="linkbox" id="lPan"></div><button class="btn" data-cp="lPan">Copiar</button></div>
+      </div>
+      <button class="btn ghost" id="cCopyAll" style="margin-top:10px">Copiar mensagem com os 3 links</button>
+      <p class="note" style="margin:8px 0 0">Os operacionais podem ler o código QR com a câmara do telemóvel. Peça a todos para abrirem o link e tocarem no ecrã antes do acionamento (para o som funcionar).</p>
+      <details style="margin-top:10px"><summary class="note" style="cursor:pointer">Ligar a um código já existente</summary>
+        <div class="row" style="align-items:end;margin-top:6px"><label style="flex:0 1 170px">Código<input id="cCode" maxlength="12" placeholder="Ex.: K7P4Q2" style="text-transform:uppercase;font:400 22px Anton,Impact,sans-serif;letter-spacing:3px"></label><button class="btn" id="cLink">Ligar</button></div></details>
+    </div>
+    <details class="card ccard" id="cJoin"><summary class="note" style="cursor:pointer">Ou ligar a um código já existente</summary>
+      <div class="row" style="align-items:end;margin-top:6px"><label style="flex:0 1 170px">Código<input id="cCode2" maxlength="12" placeholder="Ex.: K7P4Q2" style="text-transform:uppercase;font:400 22px Anton,Impact,sans-serif;letter-spacing:3px"></label><button class="btn" id="cLink2">Ligar</button></div></details>
 
     <div class="cgrid">
       <div>
@@ -620,6 +640,7 @@ body.coordmode .live,body.coordmode #codeChip{display:none}
 <div class="toast" id="toast"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -1222,11 +1243,16 @@ const openCoord=async()=>{$('#cMain').hidden=false;const url=BASE+'?k='+CKEY+'#c
  $('#aFire').onclick=fireAlert;
  $('#iAdd').onclick=()=>addDraft(false);$('#iNow').onclick=()=>addDraft(true);
  $('#iList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.id;if(b.dataset.act==='go')launch(id);if(b.dataset.act==='del'){delete C.drafts[id];cSave('drafts/'+id,null).catch(()=>{});renderDrafts()}};
- $('#cLink').onclick=()=>{const c=cleanCode($('#cCode').value);if(c.length<6){toast('O código tem 6 caracteres');return}C.cfg.code=c;cSave('cfg',C.cfg).catch(()=>{});linkCode(c)};
+ const joinWith=id=>()=>{const c=cleanCode($('#'+id).value);if(c.length<6){toast('O código tem 6 caracteres');return}C.cfg.code=c;cSave('cfg',C.cfg).catch(()=>{});linkCode(c)};
+ $('#cLink').onclick=joinWith('cCode');$('#cLink2').onclick=joinWith('cCode2');
+ $('#cNew').onclick=async()=>{const b=$('#cNew');if(CODE&&!b.dataset.armed){b.dataset.armed='1';b.textContent='Confirmar: novo exercício?';setTimeout(()=>{delete b.dataset.armed;b.textContent='＋ Criar exercício novo'},5000);return}
+  delete b.dataset.armed;b.textContent='＋ Criar exercício novo';const c=newCode();C.cfg.code=c;try{await cSave('cfg',C.cfg)}catch(e){toast('Sem rede — tente de novo');return}loadForm({});renderAForm();saveForm();linkCode(c);toast('Exercício criado: '+c);window.scrollTo({top:0,behavior:'smooth'})};
+ $('#cLinks').addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(b)copy($('#'+b.dataset.cp).textContent)});
+ $('#cCopyAll').onclick=()=>{const L=exLinks(CODE);copy(`CHAOS CONTROL — Exercício ${CODE}\n\n🟥 Posto de Comando:\n${L.cmd}\n\n🟩 Terreno (START/TST):\n${L.fld}\n\n📺 Painel ao vivo:\n${L.pan}\n\nAbre o teu link e toca no ecrã antes do início.`)};
  $('#cCopyTime').onclick=()=>copy(timelineTxt());
- fbListen(cP('cfg'),v=>{const c=(v&&v.code)||'';if(c&&c!==CODE){$('#cCode').value=c;C.cfg.code=c;linkCode(c)}});
+ fbListen(cP('cfg'),v=>{const c=(v&&v.code)||'';if(c&&c!==CODE){C.cfg.code=c;linkCode(c)}});
  fbListen(cP('drafts'),v=>{C.drafts=v||{};renderDrafts()});
- try{const v=await fetch(`${FB}${cP('cfg')}.json`).then(r=>r.json());if(v&&v.code){$('#cCode').value=v.code;C.cfg=v;linkCode(v.code)}}catch(e){}
+ try{const v=await fetch(`${FB}${cP('cfg')}.json`).then(r=>r.json());if(v&&v.code){C.cfg=v;linkCode(v.code)}}catch(e){}
  setInterval(()=>{renderTimeline();renderAStatus()},5000)};
 const ackHandler=$('#alAck').onclick;
 const saveForm=()=>{const f={tipo:$('#aTipo').value,tipoOut:$('#aTipoOut').value,num:$('#aNum').value,local:$('#aLocal').value,localidade:$('#aLocalidade').value,coord:$('#aCoord').value,vit:$('#aVit').value,zcr:$('#aZcr').value,canal:$('#aCanal').value,info:$('#aInfo').value,haz:aForm.haz,meios:aForm.meios,meiosOut:aForm.meiosOut};try{localStorage.setItem('chaos-coord-form-'+CKEY,JSON.stringify(f))}catch(e){}};
@@ -1250,7 +1276,10 @@ const renderDrafts=()=>{const L=Object.entries(C.drafts||{}).sort((a,b)=>(a[1].c
 const renderAStatus=()=>{const a=C.alert;const el=$('#aStatus');if(!a||!a.id){el.innerHTML='<p class="note">Ainda sem acionamento neste incidente.</p>';return}
  const ak=ackList(a.id);el.innerHTML=`<p style="margin:0 0 6px;font:600 15px Oswald,'Arial Narrow',sans-serif">Acionado às ${hhmm(a.t)} · ${esc(a.tipo||'')} ${a.local?'· '+esc(a.local):''}</p>${ak.length?`<table class="acks"><thead><tr><th>Recebido por</th><th>Hora</th><th>Tempo</th></tr></thead><tbody>${ak.map(x=>`<tr><td>${esc(x.who)} <span class="note">(${x.mode==='terreno'?'terreno':'comando'})</span></td><td>${hhmm(x.t)}</td><td>${mmss(x.t-a.t)}</td></tr>`).join('')}</tbody></table>`:'<p class="note">À espera de confirmação ("Recebido") das equipas…</p>'}`};
 const mmss=ms=>{if(ms==null||isNaN(ms))return '—';const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-const linkCode=c=>{cListen.forEach(u=>{try{u()}catch(e){}});cListen=[];CODE=c;C.state=null;C.acks={};C.alert=null;
+const exLinks=c=>({cmd:BASE+'?c='+c,fld:BASE+'?c='+c+'#terreno',pan:BASE+'?c='+c+'#painel'});
+const qrInto=(id,url)=>{const el=$('#'+id);el.innerHTML='';try{if(window.qrcode){const q=qrcode(0,'M');q.addData(url);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}}catch(e){}};
+const renderLinks=c=>{const L=exLinks(c);$('#cLinks').hidden=false;$('#cJoin').hidden=true;$('#cCodeBig').textContent=c;$('#lCmd').textContent=L.cmd;$('#lFld').textContent=L.fld;$('#lPan').textContent=L.pan;qrInto('qrCmd',L.cmd);qrInto('qrFld',L.fld);qrInto('qrPan',L.pan)};
+const linkCode=c=>{cListen.forEach(u=>{try{u()}catch(e){}});cListen=[];CODE=c;C.state=null;C.acks={};C.alert=null;renderLinks(c);
  $('#cTitle').textContent='Incidente '+c;$('#cInfo').textContent='Ligado ao código '+c+'. Os acionamentos e situações vão para todos os aparelhos com este código.';
  const pl=$('#cPanel');pl.hidden=false;pl.href=BASE+'?c='+c+'#painel';
  cListen.push(fbListen('state',v=>{try{C.state=v&&v.s?JSON.parse(v.s):null}catch(e){}renderLive();renderTimeline()}));
