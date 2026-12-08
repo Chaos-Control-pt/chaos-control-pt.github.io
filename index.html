@@ -41,8 +41,9 @@ a{color:inherit}
 .nav nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
 .nav nav a{font:600 15px Oswald,'Arial Narrow',sans-serif;text-decoration:none;padding:8px 10px;border-radius:6px;color:#ddd}
 .nav nav a:hover{background:#ffffff12;color:#fff}
-@media(max-width:640px){.nav nav a:not(.cta){display:none}}
+@media(max-width:640px){.nav nav a:not(.cta):not(.yt){display:none}.nav nav a.yt span{display:none}}
 .nav nav a.cta{background:var(--red);color:#fff}
+.nav nav a.yt{display:inline-flex;align-items:center;gap:6px;color:#fff;border:1px solid #fff3}.nav nav a.yt svg{width:22px;height:22px;color:#ff0000;flex:none}.nav nav a.yt:hover{border-color:var(--red)}.nav nav a.yt:focus-visible,.nav nav a.cta:focus-visible{outline:3px solid var(--p2);outline-offset:2px}
 /* hero */
 .hero{position:relative;background:#000 url(hero.jpg) center/cover;min-height:min(88vh,760px);display:flex;align-items:flex-end;padding:90px 0 56px;isolation:isolate}
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.35) 35%,rgba(11,11,12,.96) 92%),radial-gradient(circle at 25% 40%,rgba(224,27,27,.25),transparent 55%)}
@@ -114,7 +115,7 @@ footer img{width:54px;border-radius:50%}
 
 <header class="nav"><div class="wrap">
   <img src="logo.jpg" alt=""><b>CHAOS <span>CONTROL</span></b>
-  <nav aria-label="Secções"><a href="#sessao">Próxima sessão</a><a href="#desafio">Desafio</a><a href="#projeto">O projeto</a><a href="#fundador">Fundador</a><a class="cta" href="https://docs.google.com/forms/d/e/1FAIpQLSexmWlfP_K-MH3duFF-80-G7eHD_bvl8lnkqD4BElIiqWcRiA/viewform" target="_blank" rel="noopener">Inscrever</a></nav>
+  <nav aria-label="Secções"><a href="#sessao">Próxima sessão</a><a href="#desafio">Desafio</a><a href="#projeto">O projeto</a><a href="#fundador">Fundador</a><a class="yt" href="https://www.youtube.com/@chaoscontrol_formacao" target="_blank" rel="noopener" aria-label="Canal CHAOS CONTROL no YouTube (abre numa nova janela)"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8z"/><path fill="#fff" d="M9.8 15.1V8.9l5.4 3.1z"/></svg><span>YouTube</span></a><a class="cta" href="https://docs.google.com/forms/d/e/1FAIpQLSexmWlfP_K-MH3duFF-80-G7eHD_bvl8lnkqD4BElIiqWcRiA/viewform" target="_blank" rel="noopener">Inscrever</a></nav>
 </div></header>
 
 <div class="hero"><div class="wrap">
