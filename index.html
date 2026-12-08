@@ -98,14 +98,23 @@ footer img{width:54px;border-radius:50%}
 .ig{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font:600 16px Oswald,'Arial Narrow',sans-serif}
 .ig svg{width:22px;height:22px}
 .small{font-size:14px;color:var(--mute)}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+/* desafio */
+.desafio{background:linear-gradient(180deg,#0b0b0c,#140606 60%,#0b0b0c);border-top:1px solid var(--line)}
+.desafio h2 span{color:var(--red)}
+.steps{counter-reset:st;list-style:none;padding:0;margin:20px 0 0;display:grid;gap:10px}
+.steps li{counter-increment:st;display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.steps li::before{content:counter(st);flex:none;width:34px;height:34px;border-radius:50%;background:var(--red);display:grid;place-items:center;font:400 18px Anton,Impact,sans-serif}
+.poster-link{display:block;border-radius:14px;transition:transform .15s}.poster-link:hover{transform:translateY(-3px)}.poster-link:focus-visible{outline:3px solid var(--p2);outline-offset:4px}
+.poster-link .poster{display:block;height:auto}
+.ig-cta{width:100%;margin-top:16px;font-size:clamp(15px,2.2vw,18px)}.ig-cta svg{width:24px;height:24px;flex:none}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.poster-link{transition:none}}
 </style>
 </head>
 <body>
 
 <header class="nav"><div class="wrap">
   <img src="logo.jpg" alt=""><b>CHAOS <span>CONTROL</span></b>
-  <nav aria-label="Secções"><a href="#sessao">Próxima sessão</a><a href="#projeto">O projeto</a><a href="#fundador">Fundador</a><a class="cta" href="https://docs.google.com/forms/d/e/1FAIpQLSexmWlfP_K-MH3duFF-80-G7eHD_bvl8lnkqD4BElIiqWcRiA/viewform" target="_blank" rel="noopener">Inscrever</a></nav>
+  <nav aria-label="Secções"><a href="#sessao">Próxima sessão</a><a href="#desafio">Desafio</a><a href="#projeto">O projeto</a><a href="#fundador">Fundador</a><a class="cta" href="https://docs.google.com/forms/d/e/1FAIpQLSexmWlfP_K-MH3duFF-80-G7eHD_bvl8lnkqD4BElIiqWcRiA/viewform" target="_blank" rel="noopener">Inscrever</a></nav>
 </div></header>
 
 <div class="hero"><div class="wrap">
@@ -152,6 +161,28 @@ footer img{width:54px;border-radius:50%}
     </div>
     <p class="small" style="margin:18px 0 0">Para quem é:</p>
     <div class="who"><span>Bombeiros</span><span>Cruz Vermelha</span><span>INEM / TEPH</span><span>Socorristas</span><span>Enfermeiros</span><span>Médicos</span><span>Proteção Civil</span></div>
+  </div>
+</div></section>
+
+<section id="desafio" class="desafio"><div class="wrap sess">
+  <div>
+    <div class="kicker">DESAFIO · ATÉ 15 DE DEZEMBRO</div>
+    <h2>Espalha o <span>caos!</span></h2>
+    <p style="font:600 20px Oswald,'Arial Narrow',sans-serif;margin:0 0 6px">A tua frase pode ganhar vida.</p>
+    <p style="color:#d6d6db;margin:0">Cria a frase mais criativa e vê-a estampada numa t-shirt exclusiva CHAOS CONTROL. O vencedor recebe 1 patch oficial, 1 t-shirt exclusiva com nome e frase vencedora e 1 porta-chaves à escolha.</p>
+    <ol class="steps">
+      <li>Cria uma frase original e criativa.</li>
+      <li>Escreve a tua frase nos comentários da publicação no Instagram.</li>
+      <li>Identifica 3 amigos que gostariam de conhecer o projeto.</li>
+    </ol>
+    <div class="facts">
+      <div><small>PARTICIPA ATÉ</small><b>15 dezembro</b></div>
+      <div><small>VENCEDOR ANUNCIADO</small><b>16 dezembro</b></div>
+    </div>
+  </div>
+  <div>
+    <a class="poster-link" href="https://www.instagram.com/chaoscontrol_formacao/" target="_blank" rel="noopener" aria-label="Participar no desafio Espalha o Caos no Instagram @chaoscontrol_formacao (abre numa nova janela)"><img class="poster" src="desafio-espalha-o-caos.jpg" width="1080" height="1080" loading="lazy" decoding="async" alt="Cartaz do Desafio Espalha o Caos: cria a frase mais criativa e vê-a estampada numa t-shirt exclusiva CHAOS CONTROL. Prémios: 1 patch oficial, 1 t-shirt exclusiva com nome e frase vencedora e 1 porta-chaves à escolha. Para participar, escreve a tua frase nos comentários da publicação no Instagram e identifica 3 amigos. Participa até 15 de dezembro; vencedor anunciado a 16 de dezembro."></a>
+    <a class="btn red ig-cta" href="https://www.instagram.com/chaoscontrol_formacao/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>Participa no Instagram @chaoscontrol_formacao</a>
   </div>
 </div></section>
 
