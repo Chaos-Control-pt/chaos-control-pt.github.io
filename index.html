@@ -270,10 +270,11 @@ footer img{width:54px;border-radius:50%}
 (function(){var f=document.getElementById('ficha');if(!f||!window.fetch)return;var st=f.querySelector('.estado'),b=f.querySelector('button');
 f.addEventListener('submit',function(e){e.preventDefault();if(f._honey&&f._honey.value)return;b.disabled=true;b.textContent='A enviar...';st.className='estado';st.textContent='';
 fetch('https://formsubmit.co/ajax/formacao.chaos.control@gmail.com',{method:'POST',headers:{'Accept':'application/json'},body:new FormData(f)})
-.then(function(r){return r.json().then(function(d){if(!r.ok||String(d.success)!=='true')throw 0;})})
-.then(function(){f.reset();st.className='estado ok';st.textContent='Inscrição enviada! Obrigado, vamos entrar em contacto em breve.';})
-.catch(function(){st.className='estado erro';st.textContent='Não foi possível enviar. Tenta de novo ou escreve para formacao.chaos.control@gmail.com.';})
-.then(function(){b.disabled=false;b.textContent='Enviar inscrição';});});})();
+.then(function(r){return r.json().catch(function(){return {};}).then(function(d){return {ok:r.ok&&String(d.success)==='true',msg:d.message||''};});})
+.then(function(res){if(res.ok){f.reset();st.className='estado ok';st.textContent='Inscrição enviada! Obrigado, vamos entrar em contacto em breve.';b.disabled=false;b.textContent='Enviar inscrição';return;}
+if(/activ/i.test(res.msg)){st.className='estado erro';st.textContent='O formulário ainda está a ser ativado. Tenta de novo mais tarde ou escreve para formacao.chaos.control@gmail.com.';b.disabled=false;b.textContent='Enviar inscrição';return;}
+throw 0;})
+.catch(function(){HTMLFormElement.prototype.submit.call(f);});});})();
 </script>
 </body>
 </html>
