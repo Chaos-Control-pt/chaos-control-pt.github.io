@@ -48,6 +48,24 @@ a{color:inherit}
 .ft-links{display:flex;gap:18px;flex-wrap:wrap}
 .nav nav{align-items:center}.nav nav a.soc{display:inline-grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid #fff3;color:#fff}.nav nav a.soc svg{width:22px;height:22px}.nav nav a.soc:hover{border-color:var(--red);background:#e01b1b22}.nav nav a.soc:focus-visible{outline:3px solid var(--p2);outline-offset:2px}
 @media(max-width:480px){.nav nav{gap:6px}.nav nav a.soc{width:36px;height:36px}.nav nav a.yt,.nav nav a.cta{padding:8px 10px}}
+/* ficha de inscrição */
+.ficha{margin-top:34px;background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--red);border-radius:14px;padding:clamp(20px,3.5vw,34px)}
+.ficha h3{font-size:clamp(26px,3.4vw,34px);margin-bottom:6px}.ficha h3 span{color:var(--red)}
+.ficha .intro{color:var(--mute);margin:0 0 20px;font-size:16px}
+.ficha .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px}
+.ficha .full{grid-column:1/-1}
+.ficha label{display:block;font:600 14px Oswald,'Arial Narrow',sans-serif;letter-spacing:.6px;color:#ddd;margin-bottom:6px}
+.ficha label i{color:var(--red);font-style:normal}
+.ficha input,.ficha select,.ficha textarea{width:100%;box-sizing:border-box;min-height:48px;background:#0b0b0c;border:1px solid #3a3a40;border-radius:8px;color:var(--ink);font:16px Barlow,system-ui,sans-serif;padding:11px 13px}
+.ficha textarea{min-height:110px;resize:vertical}
+.ficha input:focus,.ficha select:focus,.ficha textarea:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px #e01b1b40}
+.ficha .rgpd{display:flex;gap:10px;align-items:flex-start;font:15px/1.45 Barlow,system-ui,sans-serif;color:#cfcfd4;letter-spacing:0}
+.ficha .rgpd input{width:22px;min-height:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--red)}
+.ficha .hp{position:absolute;left:-9999px}
+.ficha button{border:0;cursor:pointer;margin-top:6px;width:100%}
+.ficha button[disabled]{opacity:.6;cursor:wait}
+.ficha .estado{margin:14px 0 0;font-weight:600}.ficha .estado.ok{color:#5fd47a}.ficha .estado.erro{color:#ff6b6b}
+@media(max-width:640px){.ficha .grid{grid-template-columns:1fr}}
 /* sente o chaos */
 .sente{background:radial-gradient(circle at 80% 20%,rgba(224,27,27,.28),transparent 55%),linear-gradient(180deg,#120404,#0b0b0c);border-bottom:1px solid var(--line)}
 .sente .box{max-width:820px}
@@ -198,6 +216,29 @@ footer img{width:54px;border-radius:50%}
   <p>O CHAOS CONTROL põe a tua equipa dentro de cenários multivítimas realistas, onde o tempo corre e cada escolha tem consequências. Treina-se a triagem, o comando e a comunicação sob pressão, para que no dia em que o caos for real a resposta já esteja treinada.</p>
   <p>Queres trazer esta formação para a tua corporação, delegação ou serviço? Escreve-nos.</p>
   <a class="btn red mail-btn" href="mailto:formacao.chaos.control@gmail.com?subject=Forma%C3%A7%C3%A3o%20CHAOS%20CONTROL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="m3 6.5 9 7 9-7"/></svg>formacao.chaos.control@gmail.com</a>
+  <form class="ficha" id="ficha" action="https://formsubmit.co/formacao.chaos.control@gmail.com" method="POST">
+    <h3>Ficha de <span>inscrição</span></h3>
+    <p class="intro">Preenche os dados da tua equipa e entramos em contacto para combinar a formação. Campos com <i style="color:var(--red);font-style:normal">*</i> são obrigatórios.</p>
+    <input type="hidden" name="_subject" value="Nova inscrição de equipa - CHAOS CONTROL">
+    <input type="hidden" name="_template" value="table">
+    <input type="hidden" name="_captcha" value="false">
+    <input type="hidden" name="_next" value="https://chaos-control-pt.github.io/#ficha">
+    <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="grid">
+      <div><label for="f-nome">Nome do responsável <i>*</i></label><input id="f-nome" name="Nome" required autocomplete="name"></div>
+      <div><label for="f-funcao">Função / cargo</label><input id="f-funcao" name="Função" placeholder="Ex.: Comandante, enfermeiro, formador"></div>
+      <div><label for="f-entidade">Entidade / equipa <i>*</i></label><input id="f-entidade" name="Entidade" required autocomplete="organization" placeholder="Corporação, delegação, serviço..."></div>
+      <div><label for="f-tipo">Tipo de entidade</label><select id="f-tipo" name="Tipo de entidade"><option value="">Escolhe uma opção</option><option>Bombeiros</option><option>Cruz Vermelha</option><option>INEM / Emergência pré-hospitalar</option><option>Hospital / Serviço de saúde</option><option>Proteção Civil</option><option>Forças de segurança / militares</option><option>Escola / ensino</option><option>Outra</option></select></div>
+      <div><label for="f-email">Email <i>*</i></label><input id="f-email" type="email" name="email" required autocomplete="email"></div>
+      <div><label for="f-tel">Telefone <i>*</i></label><input id="f-tel" type="tel" name="Telefone" required autocomplete="tel" inputmode="tel"></div>
+      <div><label for="f-num">N.º de participantes previsto <i>*</i></label><input id="f-num" type="number" name="Participantes" min="1" max="500" required inputmode="numeric"></div>
+      <div><label for="f-local">Localidade <i>*</i></label><input id="f-local" name="Localidade" required autocomplete="address-level2"></div>
+      <div class="full"><label for="f-data">Data ou período pretendido</label><input id="f-data" name="Data pretendida" placeholder="Ex.: março de 2027, fins de semana"></div>
+      <div class="full"><label for="f-msg">Mensagem</label><textarea id="f-msg" name="Mensagem" placeholder="Conta-nos o que procuram: objetivos, experiência da equipa, dúvidas..."></textarea></div>
+      <div class="full"><label class="rgpd"><input type="checkbox" name="Consentimento RGPD" value="Sim" required><span>Autorizo o CHAOS CONTROL a usar estes dados apenas para responder a este pedido de formação, nos termos do RGPD. <i>*</i></span></label></div>
+      <div class="full"><button class="btn red" type="submit">Enviar inscrição</button><p class="estado" role="status" aria-live="polite"></p></div>
+    </div>
+  </form>
 </div></div></section>
 
 <section id="fundador" class="founder"><div class="wrap"><div class="box">
@@ -225,5 +266,14 @@ footer img{width:54px;border-radius:50%}
   <div class="small">© 2026 CHAOS CONTROL</div>
 </div></footer>
 
+<script>
+(function(){var f=document.getElementById('ficha');if(!f||!window.fetch)return;var st=f.querySelector('.estado'),b=f.querySelector('button');
+f.addEventListener('submit',function(e){e.preventDefault();if(f._honey&&f._honey.value)return;b.disabled=true;b.textContent='A enviar...';st.className='estado';st.textContent='';
+fetch('https://formsubmit.co/ajax/formacao.chaos.control@gmail.com',{method:'POST',headers:{'Accept':'application/json'},body:new FormData(f)})
+.then(function(r){return r.json().then(function(d){if(!r.ok||String(d.success)!=='true')throw 0;})})
+.then(function(){f.reset();st.className='estado ok';st.textContent='Inscrição enviada! Obrigado, vamos entrar em contacto em breve.';})
+.catch(function(){st.className='estado erro';st.textContent='Não foi possível enviar. Tenta de novo ou escreve para formacao.chaos.control@gmail.com.';})
+.then(function(){b.disabled=false;b.textContent='Enviar inscrição';});});})();
+</script>
 </body>
 </html>
