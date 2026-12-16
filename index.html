@@ -121,6 +121,13 @@ footer img{width:54px;border-radius:50%}
 .ig{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font:600 16px Oswald,'Arial Narrow',sans-serif}
 .ig svg{width:22px;height:22px}
 .small{font-size:14px;color:var(--mute)}
+.ft-fim{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.visitas{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);border-left:3px solid var(--red);background:#0e0e10;padding:7px 14px;font:500 13px Oswald,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute)}
+.visitas[hidden]{display:none}
+.visitas b{font:400 22px/1 Anton,Impact,sans-serif;letter-spacing:1px;color:var(--ink)}
+.visitas i{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 0 rgba(224,27,27,.6);animation:pulso 2s infinite}
+@keyframes pulso{70%{box-shadow:0 0 0 8px rgba(224,27,27,0)}100%{box-shadow:0 0 0 0 rgba(224,27,27,0)}}
+@media(max-width:700px){.ft-fim{align-items:flex-start}}
 /* desafio */
 .desafio{background:linear-gradient(180deg,#0b0b0c,#140606 60%,#0b0b0c);border-top:1px solid var(--line)}
 .desafio h2 span{color:var(--red)}
@@ -390,7 +397,7 @@ footer img{width:54px;border-radius:50%}
 <footer><div class="wrap">
   <div style="display:flex;align-items:center;gap:12px"><img src="logo.jpg" alt=""><div><b style="font:400 22px Anton,Impact,sans-serif">CHAOS <span style="color:var(--red)">CONTROL</span></b><div class="small">Mass Casualty Decision Training</div></div></div>
   <div class="ft-links"><a class="ig" href="https://www.instagram.com/chaoscontrol_formacao" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>@chaoscontrol_formacao</a><a class="ig" href="https://www.youtube.com/@chaoscontrol_formacao" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff0000" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8z"/><path fill="#fff" d="M9.8 15.1V8.9l5.4 3.1z"/></svg>YouTube</a><a class="ig" href="https://chat.whatsapp.com/Ggcd01iVIu73cdqQboWrsV" target="_blank" rel="noopener"><span style="display:inline-flex;color:#25d366"><svg style="width:22px;height:22px" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3c-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg></span>Comunidade WhatsApp</a></div>
-  <div class="small">© 2026 CHAOS CONTROL</div>
+  <div class="ft-fim"><div class="visitas" id="visitas" hidden><i></i><b>0</b>visitantes</div><div class="small">© 2026 CHAOS CONTROL</div></div>
 </div></footer>
 
 <script>
@@ -402,6 +409,14 @@ fetch('https://formsubmit.co/ajax/formacao.chaos.control@gmail.com',{method:'POS
 if(/activ/i.test(res.msg)){st.className='estado erro';st.textContent='O formulário ainda está a ser ativado. Tenta de novo mais tarde ou escreve para formacao.chaos.control@gmail.com.';b.disabled=false;b.textContent='Enviar inscrição';return;}
 throw 0;})
 .catch(function(){HTMLFormElement.prototype.submit.call(f);});});})();
+</script>
+<script>
+(function(){var el=document.getElementById('visitas');if(!el||!window.fetch)return;
+var k='cc_visitante',novo=true;try{novo=!localStorage.getItem(k);}catch(e){}
+fetch('https://abacus.jasoncameron.dev/'+(novo?'hit':'get')+'/chaos-control-pt.github.io/visitantes')
+.then(function(r){return r.json();}).then(function(d){if(typeof d.value!=='number')return;
+if(novo){try{localStorage.setItem(k,'1');}catch(e){}}
+el.querySelector('b').textContent=d.value.toLocaleString('pt-PT');el.hidden=false;}).catch(function(){});})();
 </script>
 </body>
 </html>
