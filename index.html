@@ -134,6 +134,11 @@ footer img{width:54px;border-radius:50%}
 .xp li{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-weight:600}
 .xp li::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px #e01b1b33}
 @media(max-width:520px){.xp{grid-template-columns:minmax(0,1fr)}}
+.vote-m{display:none}@media(max-width:860px){.vote-m{display:flex;margin:6px 0 4px}}
+.comunicado{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:12px;padding:18px 20px 6px;margin-top:18px}
+.comunicado .ctag{display:inline-block;background:var(--red);color:#fff;font:600 13px Oswald,'Arial Narrow',sans-serif;letter-spacing:2px;text-transform:uppercase;padding:4px 12px;border-radius:4px;margin-bottom:12px}
+.comunicado p{color:#d6d6db;font-size:16px;margin:0 0 12px}.comunicado strong{color:#fff}
+.comunicado .sig{font:600 15px Oswald,'Arial Narrow',sans-serif;letter-spacing:.5px;color:#fff;border-top:1px solid var(--line);padding-top:12px}
 #experience+#desafio{border-top:1px solid var(--line)}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.poster-link{transition:none}}
 .equipa{border-top:1px solid var(--line)}
@@ -241,23 +246,29 @@ footer img{width:54px;border-radius:50%}
 
 <section id="desafio" class="desafio"><div class="wrap sess">
   <div>
-    <div class="kicker">DESAFIO · ATÉ 15 DE DEZEMBRO</div>
+    <div class="kicker">DESAFIO · VOTAÇÃO PÚBLICA ATÉ 18 DE DEZEMBRO</div>
     <h2>Espalha o <span>caos!</span></h2>
-    <p style="font:600 20px Oswald,'Arial Narrow',sans-serif;margin:0 0 6px">A tua frase pode ganhar vida.</p>
-    <p style="color:#d6d6db;margin:0">Cria a frase mais criativa e vê-a estampada numa t-shirt exclusiva CHAOS CONTROL. O vencedor recebe 1 patch oficial, 1 t-shirt exclusiva com nome e frase vencedora e 1 porta-chaves à escolha.</p>
-    <ol class="steps">
-      <li>Cria uma frase original e criativa.</li>
-      <li>Escreve a tua frase nos comentários da publicação no Instagram.</li>
-      <li>Identifica 3 amigos que gostariam de conhecer o projeto.</li>
-    </ol>
+    <p style="font:600 20px Oswald,'Arial Narrow',sans-serif;margin:0 0 6px">A escolha da frase vencedora está agora nas tuas mãos.</p>
+    <a class="btn red ig-cta vote-m" href="https://forms.gle/ARhyUUVc48BzGh7h6" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 11 3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Vota na tua frase favorita</a>
+    <div class="comunicado">
+      <div class="ctag">Comunicado</div>
+      <p>Inicialmente, conforme anunciado, a escolha da frase vencedora seria da responsabilidade da organização do CHAOS CONTROL, tendo em consideração a criatividade, a originalidade e a ligação ao espírito do projeto.</p>
+      <p>Contudo, face à extraordinária adesão e à excelente qualidade das frases apresentadas, a organização decidiu deixar a escolha da frase vencedora nas mãos de todos os nossos seguidores, através de uma <strong>votação pública</strong>.</p>
+      <p>Importa esclarecer que não se trata de criar um concurso dentro de outro concurso, mas simplesmente de permitir que a nossa comunidade participe na escolha da melhor frase, valorizando a criatividade e o empenho de cada participante.</p>
+      <p>O CHAOS CONTROL prima pela transparência, pela qualidade e pelo respeito por todos aqueles que nos seguem, acompanham e acreditam neste projeto. Jamais será nossa intenção tomar decisões que possam prejudicar qualquer um dos nossos participantes.</p>
+      <p>Todos os participantes têm a liberdade de divulgar e promover a votação da sua frase.</p>
+      <p>Agradecemos a compreensão, a participação e o extraordinário envolvimento de todos.</p>
+      <p class="sig">CHAOS CONTROL – Mass Casualty Decision Training</p>
+    </div>
     <div class="facts">
-      <div><small>PARTICIPA ATÉ</small><b>15 dezembro</b></div>
-      <div><small>VENCEDOR ANUNCIADO</small><b>16 dezembro</b></div>
+      <div><small>VOTAÇÃO DISPONÍVEL ATÉ</small><b>18 dezembro</b></div>
+      <div><small>VENCEDOR ANUNCIADO</small><b>19 dezembro</b></div>
     </div>
   </div>
   <div>
-    <a class="poster-link" href="https://www.instagram.com/chaoscontrol_formacao/" target="_blank" rel="noopener" aria-label="Participar no desafio Espalha o Caos no Instagram @chaoscontrol_formacao (abre numa nova janela)"><img class="poster" src="desafio-espalha-o-caos.jpg" width="1080" height="1080" loading="lazy" decoding="async" alt="Cartaz do Desafio Espalha o Caos: cria a frase mais criativa e vê-a estampada numa t-shirt exclusiva CHAOS CONTROL. Prémios: 1 patch oficial, 1 t-shirt exclusiva com nome e frase vencedora e 1 porta-chaves à escolha. Para participar, escreve a tua frase nos comentários da publicação no Instagram e identifica 3 amigos. Participa até 15 de dezembro; vencedor anunciado a 16 de dezembro."></a>
-    <a class="btn red ig-cta" href="https://www.instagram.com/chaoscontrol_formacao/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>Participa no Instagram @chaoscontrol_formacao</a>
+    <a class="poster-link" href="https://forms.gle/ARhyUUVc48BzGh7h6" target="_blank" rel="noopener" aria-label="Votar na frase favorita do desafio Espalha o Caos (abre o formulário numa nova janela)"><img class="poster" src="desafio-espalha-o-caos.jpg" width="1080" height="1080" loading="lazy" decoding="async" alt="Cartaz do Desafio Espalha o Caos: a frase mais criativa vai ser estampada numa t-shirt exclusiva CHAOS CONTROL. Prémios: 1 patch oficial, 1 t-shirt exclusiva com nome e frase vencedora e 1 porta-chaves à escolha."></a>
+    <a class="btn red ig-cta" href="https://forms.gle/ARhyUUVc48BzGh7h6" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 11 3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Vota na tua frase favorita</a>
+    <p class="small" style="text-align:center;margin:12px 0 0">Link também disponível na bio do Instagram <a href="https://www.instagram.com/chaoscontrol_formacao/" target="_blank" rel="noopener" style="color:#fff">@chaoscontrol_formacao</a>.</p>
   </div>
 </div></section>
 
