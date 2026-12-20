@@ -345,14 +345,14 @@ footer img{width:54px;border-radius:50%}
   </ul>
   <p>Queres trazer esta formação para a tua corporação, delegação ou serviço? Escreve-nos.</p>
   <a class="btn red mail-btn" href="mailto:formacao.chaos.control@gmail.com?subject=Forma%C3%A7%C3%A3o%20CHAOS%20CONTROL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="m3 6.5 9 7 9-7"/></svg>formacao.chaos.control@gmail.com</a>
-  <form class="ficha" id="ficha" action="https://formsubmit.co/formacao.chaos.control@gmail.com" method="POST">
+  <form class="ficha" id="ficha" action="https://api.web3forms.com/submit" method="POST">
     <h3>Ficha de <span>inscrição</span></h3>
     <p class="intro">Preenche os dados da tua equipa e entramos em contacto para combinar a formação. Campos com <i style="color:var(--red);font-style:normal">*</i> são obrigatórios.</p>
-    <input type="hidden" name="_subject" value="Nova inscrição de equipa - CHAOS CONTROL">
-    <input type="hidden" name="_template" value="table">
-    <input type="hidden" name="_captcha" value="false">
-    <input type="hidden" name="_next" value="https://chaos-control-pt.github.io/#ficha">
-    <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <input type="hidden" name="access_key" value="f64af71a-dcfb-4bc6-b558-8055b374384a">
+    <input type="hidden" name="subject" value="Nova inscrição de equipa - CHAOS CONTROL">
+    <input type="hidden" name="from_name" value="Site CHAOS CONTROL">
+    <input type="hidden" name="redirect" value="https://chaos-control-pt.github.io/#ficha">
+    <input class="hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
     <div class="grid">
       <div><label for="f-nome">Nome do responsável <i>*</i></label><input id="f-nome" name="Nome" required autocomplete="name"></div>
       <div><label for="f-funcao">Função / cargo</label><input id="f-funcao" name="Função" placeholder="Ex.: Comandante, enfermeiro, formador"></div>
@@ -450,8 +450,8 @@ footer img{width:54px;border-radius:50%}
 
 <script>
 (function(){var f=document.getElementById('ficha');if(!f||!window.fetch)return;var st=f.querySelector('.estado'),b=f.querySelector('button');
-f.addEventListener('submit',function(e){e.preventDefault();if(f._honey&&f._honey.value)return;b.disabled=true;b.textContent='A enviar...';st.className='estado';st.textContent='';
-fetch('https://formsubmit.co/ajax/formacao.chaos.control@gmail.com',{method:'POST',headers:{'Accept':'application/json'},body:new FormData(f)})
+f.addEventListener('submit',function(e){e.preventDefault();if(f.botcheck&&f.botcheck.checked)return;b.disabled=true;b.textContent='A enviar...';st.className='estado';st.textContent='';
+fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Accept':'application/json'},body:new FormData(f)})
 .then(function(r){return r.json().catch(function(){return {};}).then(function(d){return {ok:r.ok&&String(d.success)==='true',msg:d.message||''};});})
 .then(function(res){if(res.ok){f.reset();st.className='estado ok';st.textContent='Inscrição enviada! Obrigado, vamos entrar em contacto em breve.';b.disabled=false;b.textContent='Enviar inscrição';return;}
 if(/activ/i.test(res.msg)){st.className='estado erro';st.textContent='O formulário ainda está a ser ativado. Tenta de novo mais tarde ou escreve para formacao.chaos.control@gmail.com.';b.disabled=false;b.textContent='Enviar inscrição';return;}
